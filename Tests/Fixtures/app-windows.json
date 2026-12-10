@@ -1,0 +1,7 @@
+{
+  "global": { "triggers": ["ctrl+opt+f19", "btn6"], "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "#a6e3a1", "text": "#cdd6f4" } },
+  "items": [
+    { "key": "w", "label": "App windows", "type": "keys", "value": "ctrl+down" }
+  ],
+  "globalCommands": []
+}

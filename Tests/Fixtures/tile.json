@@ -1,0 +1,13 @@
+{
+  "global": {
+    "triggers": ["ctrl+opt+f19"],
+    "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "#a6e3a1", "text": "#cdd6f4" }
+  },
+  "items": [
+    { "key": "opt+k", "label": "Tile Top", "type": "keys", "value": "ctrl+opt+shift+cmd+k" },
+    { "key": "opt+j", "label": "Tile Bottom", "type": "keys", "value": "ctrl+opt+shift+cmd+j" },
+    { "key": "opt+h", "label": "Tile Left", "type": "keys", "value": "ctrl+opt+shift+cmd+h" },
+    { "key": "opt+l", "label": "Tile Right", "type": "keys", "value": "ctrl+opt+shift+cmd+l" }
+  ],
+  "globalCommands": []
+}

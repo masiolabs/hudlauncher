@@ -1,0 +1,26 @@
+{
+  "global": { "triggers": ["ctrl+opt+f19", "btn6"], "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "#a6e3a1", "text": "#cdd6f4" } },
+  "items": [
+    { "key": "a", "label": "Calculator", "type": "app", "value": "Calculator", "iconPath": "/System/Applications/Calculator.app" },
+    { "key": "b", "label": "Notes", "type": "app", "value": "Notes", "iconPath": "/System/Applications/Notes.app" },
+    { "key": "c", "label": "Calendar", "type": "app", "value": "Calendar", "iconPath": "/System/Applications/Calendar.app" },
+    { "key": "d", "label": "Preview", "type": "app", "value": "Preview", "iconPath": "/System/Applications/Preview.app" },
+    { "key": "e", "label": "TextEdit", "type": "app", "value": "TextEdit", "iconPath": "/System/Applications/TextEdit.app" },
+    { "key": "f", "label": "Dictionary", "type": "app", "value": "Dictionary", "iconPath": "/System/Applications/Dictionary.app" },
+    { "key": "g", "label": "Stickies", "type": "app", "value": "Stickies", "iconPath": "/System/Applications/Stickies.app" },
+    { "key": "i", "label": "Chess", "type": "app", "value": "Chess", "iconPath": "/System/Applications/Chess.app" },
+    { "key": "m", "label": "Clock", "type": "app", "value": "Clock", "iconPath": "/System/Applications/Clock.app" },
+    { "key": "n", "label": "Keys one", "type": "keys", "value": "ctrl+opt+f17" },
+    { "key": "o", "label": "Keys two", "type": "keys", "value": "ctrl+opt+f17" },
+    { "key": "p", "label": "Window one", "type": "window", "value": "left" },
+    { "key": "q", "label": "Window two", "type": "window", "value": "right" },
+    { "key": "r", "label": "Window three", "type": "window", "value": "top" },
+    { "key": "s", "label": "Window four", "type": "window", "value": "bottom" },
+    { "key": "v", "label": "Window five", "type": "window", "value": "maximize" },
+    { "key": "w", "label": "Window six", "type": "window", "value": "focus-left" },
+    { "key": "x", "label": "Window seven", "type": "window", "value": "focus-right" },
+    { "key": "t", "label": "Shell last row", "type": "shell",
+      "value": "date '+%H:%M:%S hud-item' >> \"$HUDLAUNCHER_HOME/fired\"" }
+  ],
+  "globalCommands": []
+}

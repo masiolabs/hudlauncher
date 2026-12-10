@@ -1,0 +1,23 @@
+{
+  "global": {
+    "triggerKey": "ctrl+opt+f19",
+    "mouseTrigger": "btn6",
+    "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "#a6e3a1", "text": "#cdd6f4" }
+  },
+  "items": [
+    { "key": "a", "label": "Calculator", "type": "app", "value": "Calculator", "iconPath": "/System/Applications/Calculator.app" },
+    { "key": "b", "label": "Notes", "type": "app", "value": "Notes", "iconPath": "/System/Applications/Notes.app" },
+    { "key": "c", "label": "Calendar", "type": "app", "value": "Calendar", "iconPath": "/System/Applications/Calendar.app" },
+    { "key": "d", "label": "Preview", "type": "app", "value": "Preview", "iconPath": "/System/Applications/Preview.app" },
+    { "key": "e", "label": "TextEdit", "type": "app", "value": "TextEdit", "iconPath": "/System/Applications/TextEdit.app" },
+    { "key": "h", "label": "Keys one", "type": "keys", "value": "ctrl+opt+f17" },
+    { "key": "j", "label": "Keys two", "type": "keys", "value": "ctrl+opt+f17" },
+    { "key": "k", "label": "Keys three", "type": "keys", "value": "ctrl+opt+f17" },
+    { "key": "l", "label": "Keys four", "type": "keys", "value": "ctrl+opt+f17" },
+    { "key": "t", "label": "Shell one", "type": "shell",
+      "value": "date '+%H:%M:%S hud-item' >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "key": "u", "label": "Shell two", "type": "shell",
+      "value": "date '+%H:%M:%S hud-item' >> \"$HUDLAUNCHER_HOME/fired\"" }
+  ],
+  "globalCommands": []
+}

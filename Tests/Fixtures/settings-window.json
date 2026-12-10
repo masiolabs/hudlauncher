@@ -1,0 +1,21 @@
+{
+  "global": {
+    "triggers": ["ctrl+opt+f19", "btn6"],
+    "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "not-a-colour", "text": "#cdd6f4" }
+  },
+  "items": [
+    { "key": "f", "label": "Finder", "type": "app", "value": "Finder", "iconPath": "/System/Library/CoreServices/Finder.app" },
+    { "key": "c", "label": "Calculator", "type": "app", "value": "Calculator" },
+    { "key": "k", "label": "Tile Top", "type": "keys", "value": "ctrl+opt+shift+cmd+k" },
+    { "key": "t", "label": "Probe HUD item", "type": "shell",
+      "value": "date '+%H:%M:%S hud-item' >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "key": "x", "label": "Broken entry without value", "type": "shell" },
+    { "key": "b", "label": "Brew check", "type": "shell",
+      "value": "brew --version | head -1 >> \"$HUDLAUNCHER_HOME/fired\"; command -v git >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "key": "e", "label": "Failing command", "type": "shell", "value": "no-such-tool --sync" }
+  ],
+  "globalCommands": [
+    { "trigger": "ctrl+opt+f18", "label": "Probe global key", "type": "shell",
+      "value": "date '+%H:%M:%S global-key' >> \"$HUDLAUNCHER_HOME/fired\"" }
+  ]
+}

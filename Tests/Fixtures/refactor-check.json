@@ -1,0 +1,20 @@
+{
+  "global": { "triggers": ["ctrl+opt+f19", "btn6"], "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "#a6e3a1", "text": "#cdd6f4" } },
+  "items": [
+    { "key": "t", "label": "Shell item", "type": "shell",
+      "value": "date '+%H:%M:%S hud-item' >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "key": "h", "label": "Left half", "type": "window", "value": "left" },
+    { "key": "l", "label": "Right half", "type": "window", "value": "right" },
+    { "key": "m", "label": "Maximize", "type": "window", "value": "maximize" },
+    { "key": "a", "label": "Focus left", "type": "window", "value": "focus-left" },
+    { "key": "d", "label": "Focus right", "type": "window", "value": "focus-right" },
+    { "key": "c", "label": "Calculator", "type": "app", "value": "Calculator" },
+    { "key": "x", "label": "Neutral keys", "type": "keys", "value": "ctrl+opt+f17" }
+  ],
+  "globalCommands": [
+    { "trigger": "ctrl+opt+f18", "label": "Global shell", "type": "shell",
+      "value": "date '+%H:%M:%S global-key' >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "trigger": "btn7", "label": "Global mouse", "type": "shell",
+      "value": "date '+%H:%M:%S global-mouse' >> \"$HUDLAUNCHER_HOME/fired\"" }
+  ]
+}

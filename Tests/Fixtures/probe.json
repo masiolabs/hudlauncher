@@ -1,0 +1,17 @@
+{
+  "global": {
+    "triggerKey": "ctrl+opt+f19",
+    "mouseTrigger": "btn6",
+    "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "#a6e3a1", "text": "#cdd6f4" }
+  },
+  "items": [
+    { "key": "t", "label": "Probe HUD item", "type": "shell",
+      "value": "date '+%H:%M:%S hud-item' >> \"$HUDLAUNCHER_HOME/fired\"" }
+  ],
+  "globalCommands": [
+    { "trigger": "ctrl+opt+f18", "label": "Probe global key", "type": "shell",
+      "value": "date '+%H:%M:%S global-key' >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "trigger": "btn7", "label": "Probe global mouse", "type": "shell",
+      "value": "date '+%H:%M:%S global-mouse' >> \"$HUDLAUNCHER_HOME/fired\"" }
+  ]
+}

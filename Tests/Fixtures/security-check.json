@@ -1,0 +1,15 @@
+{
+  "global": { "triggers": ["ctrl+opt+f19", "btn6"], "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "#a6e3a1", "text": "#cdd6f4" } },
+  "items": [
+    { "key": "t", "label": "Shell item", "type": "shell",
+      "value": "date '+%H:%M:%S hud-item' >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "key": "f", "label": "Failing shell", "type": "shell",
+      "value": "echo SECRET-TOKEN-123 >&2; exit 3" },
+    { "key": "h", "label": "Left half", "type": "window", "value": "left" },
+    { "key": "x", "label": "Neutral keys", "type": "keys", "value": "ctrl+opt+f17" }
+  ],
+  "globalCommands": [
+    { "trigger": "ctrl+opt+f18", "label": "Global shell", "type": "shell",
+      "value": "date '+%H:%M:%S global-key' >> \"$HUDLAUNCHER_HOME/fired\"" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "global": { "triggers": ["ctrl+opt+f19", "btn6"], "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "#a6e3a1", "text": "#cdd6f4" } },
+  "items": [
+    { "key": "t", "label": "Shell item", "type": "shell",
+      "value": "date '+%H:%M:%S hud-item' >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "key": "c", "label": "Calculator", "type": "app", "value": "Calculator" },
+    { "key": "", "label": "Nothing bound yet", "type": "shell", "value": "true" }
+  ],
+  "globalCommands": [
+    { "trigger": "ctrl+opt+f18", "label": "Left half", "type": "window", "value": "left" },
+    { "trigger": "", "label": "Unbound global", "type": "shell", "value": "true" }
+  ]
+}

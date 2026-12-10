@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: README and troubleshooting
+    url: https://github.com/masiolabs/hudlauncher#readme
+    about: Setup, permissions and answers to common problems (such as hotkeys that stop working).

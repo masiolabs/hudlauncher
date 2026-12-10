@@ -1,0 +1,15 @@
+{
+  "global": { "triggers": ["ctrl+opt+f19", "btn6"], "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "#a6e3a1", "text": "#cdd6f4" } },
+  "items": [
+    { "key": "h", "label": "Focus left", "type": "window", "value": "focus-left" },
+    { "key": "l", "label": "Focus right", "type": "window", "value": "focus-right" },
+    { "key": "k", "label": "Focus up", "type": "window", "value": "focus-up" },
+    { "key": "j", "label": "Focus down", "type": "window", "value": "focus-down" }
+  ],
+  "globalCommands": [
+    { "trigger": "ctrl+cmd+h", "label": "Focus left", "type": "window", "value": "focus-left" },
+    { "trigger": "ctrl+cmd+l", "label": "Focus right", "type": "window", "value": "focus-right" },
+    { "trigger": "ctrl+cmd+k", "label": "Focus up", "type": "window", "value": "focus-up" },
+    { "trigger": "ctrl+cmd+j", "label": "Focus down", "type": "window", "value": "focus-down" }
+  ]
+}
