@@ -36,9 +36,12 @@ struct HUDLayout {
     let separatorFrame: CGRect
     let footerFrame: CGRect
 
-    /// - Parameter sections: each section's number of commands and the width of one of its columns, in display
-    ///   order; a section with no commands is skipped.
-    init(sections input: [(count: Int, columnWidth: CGFloat)]) {
+    /// - Parameters:
+    ///   - sections: each section's number of commands and the width of one of its columns, in display order; a
+    ///     section with no commands is skipped.
+    ///   - footerWidth: what the footer's content needs between the panel's paddings; a narrower panel is widened
+    ///     to it (the columns stay on the left).
+    init(sections input: [(count: Int, columnWidth: CGFloat)], footerWidth: CGFloat = 0) {
         typealias L = HUDLayout  // short name for the constants
         let shown = input.enumerated().filter { $0.element.count > 0 }
         let tallest = shown.map(\.element.count).max() ?? 0
@@ -57,7 +60,8 @@ struct HUDLayout {
             placed.append((index, label, items))
             x += section.columnWidth + L.columnGap
         }
-        let width = placed.isEmpty ? L.emptyWidth : x - L.columnGap + L.padding
+        let columnsWidth = placed.isEmpty ? L.emptyWidth : x - L.columnGap + L.padding
+        let width = max(columnsWidth, footerWidth.rounded(.up) + 2 * L.padding)
         let separatorTop = (placed.isEmpty ? L.padding : rowsBottom + L.footerGap)
         let height = separatorTop + 1 + L.footerHeight
         self.width = width

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HUD Launcher: your keys on one cheat sheet</title>
+<meta name="description" content="A small macOS menu-bar launcher: bind apps, shell commands, key combos and window moves to keys, and see them all on one cheat sheet.">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="site.css">
+<link rel="icon" type="image/svg+xml" href="images/icon.svg">
+<link rel="canonical" href="https://hudlauncher.masiolabs.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HUD Launcher">
+<meta property="og:title" content="HUD Launcher: your keys on one cheat sheet">
+<meta property="og:description" content="A small macOS menu-bar launcher: bind apps, shell commands, key combos and window moves to keys, and see them all on one cheat sheet.">
+<meta property="og:url" content="https://hudlauncher.masiolabs.com/">
+<meta property="og:image" content="https://hudlauncher.masiolabs.com/images/social-preview.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<noscript><style>.js-only { display: none !important; }</style></noscript>
+<script src="demo.js" defer></script>
+</head>
+<body>
+
+<!-- Template note: this page is one product page of the studio (hudlauncher.masiolabs.com under masiolabs.com).
+     The parts marked STUDIO PART are the same on every Masio Labs product page; everything else is the product's. -->
+<header class="wrap top">
+  <div class="brandline">
+  <a class="brand" href="./">
+    <svg width="28" height="28" viewBox="100 100 824 824" fill="none" aria-hidden="true">
+      <rect x="100" y="100" width="824" height="824" rx="185" fill="#1C1A2B"/>
+      <rect x="102" y="102" width="820" height="820" rx="183" stroke="#3d3a52" stroke-width="6"/>
+      <g transform="translate(214.5 214.5) scale(34)">
+        <path d="M9.6 2.5 H4.7 A3.2 3.2 0 0 0 1.5 5.7 V12.3 A3.2 3.2 0 0 0 4.7 15.5 H11.3 A3.2 3.2 0 0 0 14.5 12.3 V8.4" stroke="#ECECF2" stroke-width="1.5" stroke-linecap="round"/>
+        <rect x="4.2" y="6.6" width="3.2" height="2.8" rx="0.8" fill="#9BE7B0"/><rect x="4.2" y="10.4" width="3.2" height="2.8" rx="0.8" fill="#9BE7B0"/><rect x="8.2" y="10.4" width="3.2" height="2.8" rx="0.8" fill="#9BE7B0"/>
+        <path d="M9.2 8.8 L16 2 M12 2 H16 V6" stroke="#ECECF2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </svg>HUD Launcher</a>
+  <!-- STUDIO PART: the way up to the studio -->
+  <a class="by" href="https://masiolabs.com">by Masio Labs</a>
+  </div>
+  <nav aria-label="Main">
+    <a class="nav-install" href="#install">Install</a>
+    <a class="hide-narrow" href="#recipes">Recipes</a>
+    <a class="hide-narrow" href="https://github.com/masiolabs/hudlauncher/blob/main/Resources/help.md">Help</a>
+    <a class="hide-narrow" href="https://github.com/masiolabs/hudlauncher">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <!-- The demo: one huge key; the real HUD opens over a large drawn desktop. Built by demo.js. -->
+  <!-- Layout: one page width (.wrap) with two columns, 296 + 880. The cap's centre sits on the desk's centre line
+       (where the HUD opens); the reply box hangs under the buttons without moving anything. -->
+  <section class="wrap stage js-only" aria-label="Try it: one key at a time">
+    <div class="one">
+      <p class="trail" id="trail" aria-live="polite"></p>
+      <button class="bigcap" id="bigcap" type="button"></button>
+      <div class="under">
+        <p class="meaning"><b id="cap-name"></b><span id="cap-sub"></span></p>
+        <div class="pickrow" id="pickrow" hidden>
+          <button class="btn" id="use-default" type="button"></button>
+          <button class="btn" id="pick-cancel" type="button">Cancel</button>
+        </div>
+        <div class="actions" id="actions">
+          <button class="btn" id="change-trigger" type="button">Change trigger…</button>
+          <button class="btn" id="play" type="button">Play it for me</button>
+        </div>
+        <div class="replyslot"><p class="reply" id="reply" aria-live="polite" hidden></p></div>
+      </div>
+    </div>
+    <div class="scene" id="scene">
+      <div class="deskbox">
+        <div class="desk" id="desk" role="img"></div>
+        <div class="hudslot" id="hudslot"></div>
+      </div>
+    </div>
+    <p class="desk-note">The HUD closes after each key. Nothing stays on your screen.</p>
+  </section>
+
+  <noscript>
+    <section class="stage-static" aria-label="How it works">
+      <div class="static-caps"><span class="bigcap small">⌥S</span><span class="then">then</span><span class="bigcap small">H</span></div>
+      <p>Press <kbd>⌥S</kbd> (opt+S): the HUD opens and shows what is on your keys. Then press one key by itself,
+        like <kbd>H</kbd>: the front window takes the left half of the screen, and the HUD closes.</p>
+    </section>
+  </noscript>
+
+  <section class="wrap hero">
+    <h1>One key opens the HUD. One more runs what you need.</h1>
+    <p class="lede">A small menu-bar launcher for macOS. Bind apps, key combos, shell commands and window moves to keys, and see them all on one cheat sheet when you need it.</p>
+    <div class="install" id="install">
+      <div class="cmd">
+        <code id="brew-cmd">brew install --cask masiolabs/tap/hudlauncher</code>
+        <button class="copy js-only" type="button" data-copy="brew-cmd">Copy</button>
+      </div>
+      <p class="alt">
+        Or <a href="https://github.com/masiolabs/hudlauncher/releases/latest/download/HUDLauncher.dmg">download the DMG</a>.
+        Free and open source. macOS 14 Sonoma or later, Apple silicon or Intel.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap points" aria-label="What it does">
+    <article class="point">
+      <h2>Put windows in order</h2>
+      <p>Move the front window to a half, maximize it, send it to the next display, or move focus to the window next to it.</p>
+    </article>
+    <article class="point">
+      <h2>Run any app, shortcut or shell command with one key</h2>
+      <p>Open an app or bring it forward, press a hard-to-remember shortcut or a media key, or run a shell command, each on a key you can see in the HUD.</p>
+    </article>
+  </section>
+
+  <section class="wrap section" aria-labelledby="how">
+    <h2 id="how">How it works</h2>
+    <div class="body">
+      <ol class="steps">
+        <li><b>Press the trigger</b>, <kbd>⌥S</kbd> (opt+S) unless you pick another. The HUD appears, shows your commands
+          with their keys, and waits for one key.</li>
+        <li><b>Press the command's key</b>, usually one letter. The command runs and the HUD is gone. Changed your mind?
+          <kbd>esc</kbd> closes it.</li>
+        <li><b>Skip the HUD for what you use all the time</b>: give it a global key, one combo that works in any app.</li>
+      </ol>
+      <p class="credit">Inspired by <a href="https://github.com/tmux/tmux">tmux</a>, where a prefix key comes before
+        every command, and <a href="https://github.com/koekeishiya/skhd">skhd</a>, where a hotkey can run anything.</p>
+    </div>
+  </section>
+
+  <section class="wrap recipes-wrap" aria-labelledby="recipes">
+    <div class="recipes-head">
+      <h2 id="recipes">Recipes</h2>
+      <p>These are my own recipes from daily use, shared as they are: take what fits. Each takes a minute to set up in Settings. <a href="https://github.com/masiolabs/hudlauncher/blob/main/Resources/help.md#recipes-everyday-pains-solved">More in Help</a>.</p>
+    </div>
+    <div class="recipes">
+      <article class="recipe">
+        <h3>Back to your pinned tab</h3>
+        <p>Mail or chat pinned as the first tab? One key brings the browser forward on that tab, from anywhere. For
+          Brave, write "Brave Browser".</p>
+        <div class="snippet"><pre><code id="recipe-tab">osascript -e 'tell application "Google Chrome" to activate' -e 'tell application "Google Chrome" to set active tab index of front window to 1'</code></pre>
+          <button class="copy js-only" type="button" data-copy="recipe-tab">Copy</button></div>
+        <p class="how"><kbd>⌥S</kbd> then <kbd>C</kbd> · macOS may ask you to allow it the first time</p>
+      </article>
+      <article class="recipe">
+        <h3>Mission Control on a mouse button</h3>
+        <p>Press a side button of your mouse to see every window at once. The other side button can open the HUD.</p>
+        <pre><code>open -a "Mission Control"</code></pre>
+        <p class="how">Global key: mouse button 4 · trigger: mouse button 5</p>
+      </article>
+      <article class="recipe">
+        <h3>Windows on vim keys</h3>
+        <p>Keep <kbd>⌥</kbd> (opt) held after the trigger: H, J, K, L put the window on the left, bottom, top or right
+          half, M maximizes it. Four global keys move focus to the window on that side, from any app.</p>
+        <p class="how"><kbd>⌥S</kbd> then <kbd>⌥H</kbd> <kbd>⌥J</kbd> <kbd>⌥K</kbd> <kbd>⌥L</kbd> <kbd>⌥M</kbd><br>Focus:
+          <kbd>⌃⌥H</kbd> <kbd>⌃⌥J</kbd> <kbd>⌃⌥K</kbd> <kbd>⌃⌥L</kbd></p>
+      </article>
+      <article class="recipe">
+        <h3>Your apps on letters</h3>
+        <p>T for the terminal, S for chat, B for the browser, E for Finder. A key opens the app, or brings it forward if
+          it is already open.</p>
+        <p class="how"><kbd>⌥S</kbd> then <kbd>T</kbd></p>
+      </article>
+      <article class="recipe">
+        <h3>A screenshot straight to the clipboard</h3>
+        <p>Pick an area and paste it straight into a chat. R presses <kbd>⌃⇧⌘4</kbd> (ctrl+shift+cmd+4) for you, and
+          the HUD shows its name, so you never have to remember the combo.</p>
+        <p class="how"><kbd>⌥S</kbd> then <kbd>R</kbd></p>
+      </article>
+      <article class="recipe">
+        <h3>A window to your other display</h3>
+        <p>The arrows send the front window to the display above or below and keep its place there: a half stays a half.</p>
+        <p class="how"><kbd>⌥S</kbd> then <kbd>↑</kbd> · <kbd>⌥S</kbd> then <kbd>↓</kbd></p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="story">
+    <h2 id="story">Came from a tiling setup?</h2>
+    <div class="body">
+      <p>HUD Launcher was made by a Linux user who moved to a Mac and missed one habit: one key press does one thing,
+        right away. It brings that habit over and leaves your Mac as it is.</p>
+      <p>HUD Launcher never moves a window on its own, and nothing in macOS is patched or replaced. Your windows stay
+        ordinary macOS windows, with Spaces and full screen as you know them. It acts only when you press one of your
+        keys.</p>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="privacy">
+    <h2 id="privacy">It records nothing you type</h2>
+    <div class="body">
+      <p>Keys are checked against your bindings in memory and dropped. No network code, no telemetry. Your config is one dotfile you can carry to another Mac.</p>
+      <p class="support">HUD Launcher is free. If it saves you time, you can <a href="https://ko-fi.com/masiolabs">buy us a coffee</a>.</p>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="get">
+    <h2 id="get">Get HUD Launcher</h2>
+    <div class="body">
+      <div class="cmd"><code id="brew-cmd-2">brew install --cask masiolabs/tap/hudlauncher</code>
+        <button class="copy js-only" type="button" data-copy="brew-cmd-2">Copy</button></div>
+      <p class="alt">Or <a href="https://github.com/masiolabs/hudlauncher/releases/latest/download/HUDLauncher.dmg">download the DMG</a>. Free and open source.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <!-- STUDIO PART: the studio's signature, the same on every product page. The studio lockup as published by masiolabs/brand
+       and masiolabs.com: images/masiolabs-lockup-light.svg on a light page, -dark.svg on a dark one. -->
+  <section class="studio" aria-label="Masio Labs">
+    <a class="studio-name" href="https://masiolabs.com" aria-label="Masio Labs">
+      <img class="lockup lockup-light" src="images/masiolabs-lockup-light.svg" alt="Masio Labs" width="89" height="24">
+      <img class="lockup lockup-dark" src="images/masiolabs-lockup-dark.svg" alt="" width="89" height="24"></a>
+    <p class="studio-line">Small, honest apps made the way we think apps should be. A family studio, sharing what works for us.</p>
+  </section>
+  <!-- Product part: this product's links; the legal line closes the row -->
+  <div class="foot-row">
+    <nav class="links" aria-label="Links">
+      <a href="https://github.com/masiolabs/hudlauncher">Source on GitHub</a>
+      <a href="https://github.com/masiolabs/hudlauncher/blob/main/Resources/help.md">Help</a>
+      <a href="https://github.com/masiolabs/hudlauncher/releases">Releases</a>
+      <a href="https://github.com/masiolabs/hudlauncher/issues">Report a problem</a>
+    </nav>
+    <p class="legal">Mac and macOS are trademarks of Apple Inc.</p>
+  </div>
+</footer>
+
+</body>
+</html>

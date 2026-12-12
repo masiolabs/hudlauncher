@@ -81,6 +81,20 @@ struct HUDLayoutTests {
         }
     }
 
+    @Test("a panel narrower than its footer widens to fit it; a wider one keeps its width")
+    func footerWidensANarrowPanel() {
+        let narrow = HUDLayout(sections: [(count: 2, columnWidth: 120)], footerWidth: 230)
+        #expect(narrow.width == 230 + 2 * L.padding)
+        #expect(narrow.footerFrame.width == 230)
+        // The column stays where it was, on the left.
+        #expect(narrow.sections[0].itemFrames[0].minX == L.padding)
+        #expect(narrow.sections[0].itemFrames[0].width == 120)
+        let wide = HUDLayout(sections: [(count: 2, columnWidth: 150), (count: 1, columnWidth: 150)], footerWidth: 230)
+        #expect(wide.width == L.padding * 2 + 2 * 150 + L.columnGap)
+        // The height does not change with the footer's width.
+        #expect(narrow.height == HUDLayout(sections: [(count: 2, columnWidth: 120)]).height)
+    }
+
     @Test("no commands leaves only the footer")
     func noItemsLeavesOnlyTheFooter() {
         let l = layout([0, 0, 0, 0])

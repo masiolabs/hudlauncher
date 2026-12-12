@@ -99,3 +99,5 @@ HUD Launcher is free. If it saves you time, you can [buy us a coffee](https://ko
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+Mac and macOS are trademarks of Apple Inc., registered in the U.S. and other countries and regions. HUD Launcher is not affiliated with Apple Inc.

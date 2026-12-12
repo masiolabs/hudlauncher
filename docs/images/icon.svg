@@ -1,0 +1,17 @@
+<!-- App icon "Out of the HUD": the menu bar mark in colour on a macOS rounded square.
+     Apple's grid: 1024 canvas, 824 body at 100, corner radius 185. Colours are the product palette (the Ink
+     theme): ink #1C1A2B body with a #312F3F inner edge, frame and arrow in the HUD text colour #ECECF2, keys in
+     key green #9BE7B0 (green always means a key).
+     The mark uses the menu bar mark's 18-unit geometry, scaled by 34 and centred.
+     Rendered into Resources/app-icon.png (1024 px), which is committed; package.sh makes AppIcon.icns from it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="#1C1A2B"/>
+  <rect x="102" y="102" width="820" height="820" rx="183" stroke="#312F3F" stroke-width="4"/>
+  <g transform="translate(214.5 214.5) scale(34)">
+    <path d="M9.6 2.5 H4.7 A3.2 3.2 0 0 0 1.5 5.7 V12.3 A3.2 3.2 0 0 0 4.7 15.5 H11.3 A3.2 3.2 0 0 0 14.5 12.3 V8.4" stroke="#ECECF2" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="4.2" y="6.6" width="3.2" height="2.8" rx="0.8" fill="#9BE7B0"/>
+    <rect x="4.2" y="10.4" width="3.2" height="2.8" rx="0.8" fill="#9BE7B0"/>
+    <rect x="8.2" y="10.4" width="3.2" height="2.8" rx="0.8" fill="#9BE7B0"/>
+    <path d="M9.2 8.8 L16 2 M12 2 H16 V6" stroke="#ECECF2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -31,8 +31,8 @@ HUD Launcher binds things that are hard to remember (apps, key combos, shell com
 
 How the HUD works:
 
-- Press a trigger to open the HUD. Press it again, or <kbd>esc</kbd>, to close it.
-- Press a command's key: the HUD closes and the action runs. Keys and window actions go to the app that was in front before the HUD opened.
+- Press a trigger to open the HUD. Press it again, or <kbd>esc</kbd>, or click **esc close** at its bottom right, to close it.
+- Press a command's key, or click its row: the HUD closes and the action runs. Keys and window actions go to the app that was in front before the HUD opened.
 - While the HUD is open, it takes every key and mouse button 3 and up. Keys that aren't bound do nothing, and global keys don't fire.
 
 When to use which:
@@ -332,12 +332,13 @@ The menu-bar menu has:
 | --- | --- |
 | Status line | Shown only when something is wrong (see below). |
 | **Open Permission Settings** | Shown only when the Accessibility permission is missing. |
-| **Stop Service** / **Start Service** | Turns the service off and on. |
 | **Settings…** <kbd>⌘,</kbd> | Opens Settings. |
 | **Help** | Opens this guide in Settings. |
 | **Welcome…** | Opens the Welcome page again. |
-| **Open Log** | Opens `~/.hudlauncher.log`. |
 | **About HUD Launcher** | Version, links and **Copy version info** for bug reports. |
+| **Buy us a coffee** | Opens our Ko-fi page in your browser. |
+| **Open Log** | Opens `~/.hudlauncher.log`. |
+| **Stop Service** / **Start Service** | Turns the service off and on. |
 | **Quit** | Quits HUD Launcher. |
 
 While the service is stopped:
@@ -369,8 +370,8 @@ Reporting a problem? The menu-bar icon › **About HUD Launcher** › **Copy ver
 ### Nothing happens when I press the trigger
 
 1. Check the menu-bar menu for a status line.
-2. Open **Settings › General**. It should say **Accessibility: allowed**. If it says **not allowed**, click **Open System Settings** and turn HUD Launcher on.
-3. **The permission is on, but nothing works.** macOS can keep an old grant that no longer matches the app, for example after an update or reinstall. In System Settings › Privacy & Security › Accessibility, select HUD Launcher, remove it with **−**, then add it again with **+**. Turning the switch off and on is not enough. <!-- TODO verify (live test on macOS): whether a stale grant also happens when one Developer ID signed release replaces another; so far it has been seen only when switching between ad-hoc and signed builds. -->
+2. Open **Settings › General**. It should say **Accessibility is allowed**. If it says **Accessibility is not allowed**, click **Open System Settings** and turn HUD Launcher on.
+3. **The permission is on, but nothing works.** macOS can keep an old grant that no longer matches the app, for example after an update or reinstall. In System Settings › Privacy & Security › Accessibility, select HUD Launcher, remove it with **−**, then add it again with **+**. Turning the switch off and on is not enough.
 4. Check that the trigger is what you think in **Settings › General**. The default is <kbd>⌥S</kbd> (opt+S).
 5. If you edited the config by hand, look in the log for a binding that wasn't armed and why.
 
@@ -428,7 +429,7 @@ The config is read again every time you open the HUD, so a changed file takes ef
 
 All files are local and readable only by your user account.
 
-Without a config file, HUD Launcher starts with the trigger <kbd>⌥S</kbd> (opt+S) and no commands. The file is created the first time you save in Settings.
+Without a config file (the first launch), HUD Launcher writes a new one with the trigger <kbd>⌥S</kbd> (opt+S) and a starter set of commands, and opens the Welcome window. Uncheck a starter command in Welcome to remove it.
 
 You can edit the file by hand. Changes are picked up the next time you open the HUD or Settings, and within about a second while Settings is open. Until then, the old triggers and global keys stay in effect: to try a new trigger, open the HUD once with an old one, or open Settings.
 
@@ -456,7 +457,7 @@ You can edit the file by hand. Changes are picked up the next time you open the 
 | Field | Values |
 | --- | --- |
 | `type` | `app`, `keys`, `shell`, `window` |
-| `value` for `window` | `left`, `right`, `top`, `bottom`, `maximize`, `fullscreen`, `focus-left`, `focus-right`, `focus-up`, `focus-down` |
+| `value` for `window` | `left`, `right`, `top`, `bottom`, `maximize`, `fullscreen`, `focus-left`, `focus-right`, `focus-up`, `focus-down`, `display-left`, `display-right`, `display-up`, `display-down` |
 | `value` for `keys` (media) | `volumeup`, `volumedown`, `mute`, `playpause`, `nexttrack`, `prevtrack`, `brightnessup`, `brightnessdown` |
 | Theme colors | `base` (background), `green` (keys), `text` (names), `mauve` (labels: section names and the footer); each `#RRGGBB`. Without a theme the HUD uses Ink. |
 

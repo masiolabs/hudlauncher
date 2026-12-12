@@ -36,22 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = trayMenu
         menu.autoenablesItems = false
         statusMenuItem.isEnabled = false
-        menu.addItem(statusMenuItem)
-        menu.addItem(permissionItem)
-        menu.addItem(statusSeparator)
-        menu.addItem(serviceItem)
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "Settings…", action: #selector(openSettings), keyEquivalent: ","))
-        menu.addItem(NSMenuItem(title: "Help", action: #selector(openHelp), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Welcome…", action: #selector(openWelcome), keyEquivalent: ""))
-        menu.addItem(NSMenuItem(title: "Open Log", action: #selector(openLog), keyEquivalent: ""))
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "About HUD Launcher", action: #selector(openAbout), keyEquivalent: ""))
-        if let donation = AppLinks.donationTitle() {
-            menu.addItem(NSMenuItem(title: donation, action: #selector(openDonation), keyEquivalent: ""))
-        }
-        menu.addItem(NSMenuItem.separator())
-        menu.addItem(NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        for entry in TrayMenu.layout(donationTitle: AppLinks.donationTitle()) { menu.addItem(menuItem(entry)) }
         setStatusMessage(nil)
         NSApp.mainMenu = mainMenu()
 
@@ -91,6 +76,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             controller.requestAccessibility()
         }
         interceptor.launch()
+    }
+
+    /// The tray menu item for an entry of `TrayMenu.layout`; the status line, permission and service items are kept
+    /// as properties because `render` changes them.
+    private func menuItem(_ entry: TrayMenu.Entry) -> NSMenuItem {
+        func item(_ title: String, _ action: Selector, _ key: String = "") -> NSMenuItem {
+            NSMenuItem(title: title, action: action, keyEquivalent: key)
+        }
+        switch entry {
+        case .status: return statusMenuItem
+        case .permission: return permissionItem
+        case .statusSeparator: return statusSeparator
+        case .settings: return item("Settings…", #selector(openSettings), ",")
+        case .help: return item("Help", #selector(openHelp))
+        case .welcome: return item("Welcome…", #selector(openWelcome))
+        case .about: return item("About HUD Launcher", #selector(openAbout))
+        case .donation(let title): return item(title, #selector(openDonation))
+        case .openLog: return item("Open Log", #selector(openLog))
+        case .service: return serviceItem
+        case .quit: return item("Quit", #selector(NSApplication.terminate(_:)), "q")
+        case .separator: return .separator()
+        }
     }
 
     /// The menu bar shown while a window of ours is open (the app is regular then). Without it ⌘C, ⌘A, ⌘F and ⌘W do

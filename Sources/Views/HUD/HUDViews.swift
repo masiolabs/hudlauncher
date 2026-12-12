@@ -244,3 +244,80 @@ final class WindowGlyphView: NSView {
         p.fill()
     }
 }
+
+/// The HUD footer's "esc close": an esc cap and the word "close", a button that closes the HUD like esc.
+/// Highlighted under the mouse and clickable only while it has an `action` (the Appearance preview has none).
+final class HUDCloseButton: NSView {
+    static let font = NSFont.systemFont(ofSize: 11, weight: .medium)
+    /// Room around the cap and the word, so the highlight does not touch them.
+    static let padding: CGFloat = 5
+    private static let gap: CGFloat = 5
+
+    var action: (() -> Void)? {
+        didSet { setAccessibilityEnabled(action != nil) }
+    }
+    private let cap: KeyCapView
+    private let word: NSTextField
+    private let palette: HUDPalette
+    private var hovered = false { didSet { needsDisplay = true } }
+
+    init(palette: HUDPalette) {
+        self.palette = palette
+        var style = KeyCapView.Style.hud(Theme.defaultTheme)
+        style.font = .systemFont(ofSize: 10, weight: .semibold)
+        style.height = 16; style.minWidth = 20; style.padding = 4; style.radius = 4
+        style.text = palette.label
+        style.fill = palette.label.withAlphaComponent(0.10)
+        style.border = palette.label.withAlphaComponent(0.35)
+        cap = KeyCapView(text: "esc", style: style)
+        word = NSTextField(labelWithString: "close")
+        word.font = HUDCloseButton.font; word.textColor = palette.label
+        word.sizeToFit()
+        let capSize = cap.intrinsicContentSize
+        let p = HUDCloseButton.padding
+        let height = max(capSize.height, word.frame.height) + 2 * p
+        super.init(
+            frame: NSRect(
+                x: 0, y: 0, width: p + capSize.width + HUDCloseButton.gap + word.frame.width + p, height: height))
+        cap.frame = NSRect(
+            x: p, y: ((height - capSize.height) / 2).rounded(), width: capSize.width, height: capSize.height)
+        word.frame.origin = NSPoint(
+            x: cap.frame.maxX + HUDCloseButton.gap, y: ((height - word.frame.height) / 2).rounded())
+        addSubview(cap)
+        addSubview(word)
+        setAccessibilityElement(true)
+        setAccessibilityRole(.button)
+        setAccessibilityLabel("Close the HUD")
+        setAccessibilityEnabled(false)
+        addTrackingArea(
+            NSTrackingArea(
+                rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect], owner: self,
+                userInfo: nil))
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func draw(_ dirtyRect: NSRect) {
+        guard hovered else { return }
+        palette.hover.setFill()
+        NSBezierPath(roundedRect: bounds, xRadius: 6, yRadius: 6).fill()
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        guard action != nil else { return }
+        hovered = true; NSCursor.pointingHand.set()
+    }
+    override func mouseExited(with event: NSEvent) {
+        guard hovered else { return }
+        hovered = false; NSCursor.arrow.set()
+    }
+    override func mouseDown(with event: NSEvent) {}
+    override func mouseUp(with event: NSEvent) {
+        if bounds.contains(convert(event.locationInWindow, from: nil)) { action?() }
+    }
+    override func accessibilityPerformPress() -> Bool {
+        guard let action else { return false }
+        action()
+        return true
+    }
+}

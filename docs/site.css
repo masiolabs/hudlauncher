@@ -1,0 +1,330 @@
+/*
+  HUD Launcher landing, direction 7 "One key" with direction 8's look of the desktop.
+  Paper in a light system look, Ink in a dark one; the D command ("Dark mode") sets html[data-look] for the session.
+  Key green is for keys only.
+
+  Layout: ONE page width (--page, 1216) for header, demo, text, cards and footer, with one inner guide:
+  a 296 column, a 40 gap, an 880 column (--side / --gutter). The demo, the privacy row and the studio block all
+  use that guide; the two cards are equal halves of the same width; the headline block is the one centred thing.
+  Vertical rhythm: --gap between sections, --gap-s inside the top of the page.
+*/
+
+/* ---- Tokens: Paper (light) ---- */
+:root {
+  color-scheme: light;
+  --bg: #F3F3F6; --surface: #FFFFFF; --text: #1C1A2B; --muted: #6F6D80;
+  --key: #17703C; --onkey: #FFFFFF;
+  --line: rgb(28 26 43 / 0.10); --code: rgb(28 26 43 / 0.05);
+  /* the drawn desktop */
+  --win: #FFFFFF; --winbar: #ECECF1; --mbar: rgb(255 255 255 / 0.55); --mtext: #1C1A2B;
+  --w1: #BFE0DC; --w2: #C9C6F2; --w3: #E4E4F0; --w4: #D5D3EA;
+  --ghost: #1C1A2B; --ghost-fill: rgb(28 26 43 / 0.12);   /* the dashed preview outline */
+  --sys: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --size: 216px;           /* the big cap */
+  --page: 1216px; --side: 296px; --gutter: 40px; --measure: 640px;
+  --gap: 64px; --gap-s: 56px;
+}
+/* ---- Ink (dark): by the system's look, or forced by the D command ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-look="light"]) {
+    color-scheme: dark;
+    --bg: #1C1A2B; --surface: #24223A; --text: #ECECF2; --muted: #9A98B5;
+    --key: #9BE7B0; --onkey: #1C1A2B;
+    --line: rgb(236 236 242 / 0.10); --code: rgb(236 236 242 / 0.06);
+    --win: #2B293D; --winbar: #34324A; --mbar: rgb(20 18 34 / 0.45); --mtext: #ECECF2;
+    --w1: #2F6F7A; --w2: #5A4FC0; --w3: #262345; --w4: #3B2F66;
+    --ghost: #ECECF2; --ghost-fill: rgb(236 236 242 / 0.08);
+  }
+}
+:root[data-look="dark"] {
+  color-scheme: dark;
+  --bg: #1C1A2B; --surface: #24223A; --text: #ECECF2; --muted: #9A98B5;
+  --key: #9BE7B0; --onkey: #1C1A2B;
+  --line: rgb(236 236 242 / 0.10); --code: rgb(236 236 242 / 0.06);
+  --win: #2B293D; --winbar: #34324A; --mbar: rgb(20 18 34 / 0.45); --mtext: #ECECF2;
+  --w1: #2F6F7A; --w2: #5A4FC0; --w3: #262345; --w4: #3B2F66;
+  --ghost: #ECECF2; --ghost-fill: rgb(236 236 242 / 0.08);
+}
+
+/* ---- Page ---- */
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 var(--sys); -webkit-font-smoothing: antialiased; }
+a { color: var(--text); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+h1, h2, p { margin: 0; }
+h1, h2 { text-wrap: balance; }
+code { font-family: var(--mono); }
+.wrap { width: min(var(--page), 100% - 48px); margin-inline: auto; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 64px; }
+.brandline { display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; text-decoration: none; }
+/* The studio signs beside the product's name: smaller, one colour, a link up to the studio's site */
+.by { font-size: 13px; color: var(--muted); text-decoration: none; }
+.by:hover { color: var(--text); text-decoration: underline; }
+.top nav { display: flex; gap: 22px; font-size: 14px; }
+.top nav a { text-decoration: none; color: var(--muted); }
+.top nav a:hover { color: var(--text); }
+
+/* Key caps in running text (brand book, section 3) */
+kbd {
+  display: inline-flex; align-items: center; justify-content: center; height: 22px; min-width: 24px; padding: 0 6px;
+  font: 600 12px var(--sys); color: var(--key); white-space: nowrap; vertical-align: 1px;
+  background: color-mix(in srgb, var(--key) 11%, transparent);
+  border: 1px solid color-mix(in srgb, var(--key) 40%, transparent); border-radius: 5px;
+}
+kbd.done { color: var(--muted); background: color-mix(in srgb, var(--muted) 10%, transparent);
+  border-color: color-mix(in srgb, var(--muted) 35%, transparent); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 12px; border-radius: 7px; cursor: pointer;
+  background: var(--code); border: 1px solid var(--line); font: 500 13px var(--sys); color: var(--text); white-space: nowrap;
+}
+.btn:hover { border-color: color-mix(in srgb, var(--text) 25%, transparent); }
+.btn kbd { height: 18px; min-width: 20px; font-size: 11px; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* ---- The stage: the cap on the left; the desk with the HUD over it on the right ----
+   The cap column is as tall as the desk. Its three rows (free, the cap, free) put the cap's centre on the desk's
+   centre line, which is where the HUD opens. The line above hangs off the cap's top, the name and buttons off its
+   bottom, and the reply box is taken out of the flow, so nothing a visitor does moves the cap. */
+.stage {
+  display: grid; grid-template-columns: var(--side) minmax(0, 1fr); column-gap: var(--gutter); row-gap: 14px;
+  padding-top: 8px;
+}
+.one {
+  display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); justify-items: center; text-align: center;
+  min-width: 0;
+}
+.trail { align-self: end; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 8px;
+  margin-bottom: 14px; font-size: 15px; color: var(--muted); }
+
+.bigcap {
+  --f: .54;
+  display: flex; align-items: center; justify-content: center; width: var(--size); height: var(--size);
+  border-radius: 20%; padding: 0; cursor: pointer; font: 600 calc(var(--size) * var(--f)) / 1 var(--sys); white-space: nowrap;
+  color: var(--key); background: color-mix(in srgb, var(--key) 10%, transparent);
+  border: 3px solid color-mix(in srgb, var(--key) 50%, transparent); border-bottom-width: 11px;
+  transition: transform .09s ease, border-bottom-width .09s ease, background-color .12s ease, color .12s ease;
+}
+.bigcap:hover { background: color-mix(in srgb, var(--key) 15%, transparent); }
+.bigcap:active, .bigcap.lit { transform: translateY(5px); border-bottom-width: 6px; }
+.bigcap.lit { background: var(--key); color: var(--onkey); border-color: var(--key); }
+.bigcap.rec { color: var(--muted); border-style: dashed; border-color: color-mix(in srgb, var(--muted) 60%, transparent);
+  background: transparent; cursor: default; transform: none; border-bottom-width: 3px; }
+.bigcap.small { --size: 120px; --f: .4; display: inline-flex; margin: 0; cursor: default; }
+
+.under { align-self: start; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.meaning { margin-top: 10px; display: flex; flex-direction: column; align-items: center; gap: 0; }
+.meaning b { font-size: 24px; line-height: 36px; font-weight: 600; }
+.meaning span { color: var(--muted); font-size: 15px; line-height: 24px; }
+.pickrow, .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+.pickrow[hidden], .actions[hidden], .reply[hidden] { display: none; }
+.replyslot { position: relative; width: 100%; }
+.reply {
+  position: absolute; left: 0; right: 0; top: 10px; padding: 7px 12px 8px; border-radius: 8px; text-align: left;
+  font-size: 13px; line-height: 1.4; background: var(--code); border: 1px solid var(--line);
+}
+.reply kbd { height: 18px; min-width: 20px; font-size: 11px; vertical-align: 0; }   /* small caps: they must not stretch a line */
+/* On a tall enough window the headline moves down a step, so even a five-line reply keeps clear of it */
+@media (min-width: 1221px) and (min-height: 860px) { :root { --gap-s: 72px; } }
+
+/* The scene: the desk is drawn at --dw x --dh and scaled by demo.js to the column's width */
+.scene { min-width: 0; align-self: start; }
+.deskbox { position: relative; }
+.hudslot { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 5; }
+.hudslot .hud-panel { pointer-events: auto; }
+.hud-row { cursor: pointer; }
+.hud-row:hover { background: color-mix(in srgb, var(--text) 5%, transparent); }
+
+/* The drawn desk. Our own drawing, no system artwork. */
+.desk { border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 14px 40px rgb(0 0 0 / .16); }
+.desk-in { position: relative; overflow: hidden; transform-origin: 0 0;
+  background: radial-gradient(60% 70% at 12% 92%, var(--w1), transparent 70%), radial-gradient(55% 60% at 90% 12%, var(--w2), transparent 70%),
+    linear-gradient(160deg, var(--w3), var(--w4)); }
+.mbar { position: absolute; z-index: 50; left: 0; right: 0; top: 0; height: 28px; display: flex; align-items: center; gap: 18px;
+  padding: 0 12px 0 16px; font: 500 13px var(--sys); color: var(--mtext); background: var(--mbar); white-space: nowrap; }
+.mbar .sp { flex: 1; }
+.tray { width: 30px; height: 21px; border-radius: 5px; display: flex; align-items: center; justify-content: center; }
+.tray.on { background: color-mix(in srgb, var(--mtext) 22%, transparent); }
+.wa { position: absolute; left: 0; right: 0; top: 28px; bottom: 0; }
+.w { position: absolute; border-radius: 10px; background: var(--win); overflow: hidden;
+  box-shadow: 0 0 0 .5px rgb(0 0 0 / .35), 0 8px 24px rgb(0 0 0 / .22);
+  transition: left .32s cubic-bezier(.3,.7,.2,1), top .32s cubic-bezier(.3,.7,.2,1), width .32s cubic-bezier(.3,.7,.2,1), height .32s cubic-bezier(.3,.7,.2,1); }
+.w[hidden] { display: none; }
+.w.front { box-shadow: 0 0 0 .5px rgb(0 0 0 / .4), 0 20px 56px rgb(0 0 0 / .38), 0 4px 14px rgb(0 0 0 / .2); }
+.w.raised { animation: raise .32s ease-out; }
+@keyframes raise { from { transform: scale(.985); filter: brightness(1.06); } to { transform: none; filter: none; } }
+.tb { height: 28px; background: var(--winbar); display: flex; align-items: center; gap: 6px; padding: 0 10px; font: 600 13px var(--sys); color: var(--muted); }
+.w.front .tb { color: var(--text); }
+.tb i { width: 11px; height: 11px; border-radius: 50%; background: var(--muted); opacity: .4; flex: none; }
+.w.front .tb i { opacity: .75; }
+.tb span { flex: 1; text-align: center; margin-right: 51px; white-space: nowrap; }
+.nb { padding: 16px 20px; font-size: 14px; color: var(--muted); }
+.nb b { display: block; font-size: 18px; color: var(--text); margin-bottom: 6px; }
+.nb p { padding: 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.tm { position: absolute; left: 0; right: 0; top: 28px; bottom: 0; background: #16151F; color: #C9C8D8; font: 13px/1.7 var(--mono); padding: 10px 14px; white-space: nowrap; }
+.br { padding: 12px 14px; }
+.br .url { height: 20px; border-radius: 10px; background: var(--code); margin: 0 15% 14px; }
+.br .blk { height: 80px; border-radius: 9px; background: var(--code); flex: 1; }
+.br .blk.a { height: 130px; margin-bottom: 12px; }
+.br .r { display: flex; gap: 12px; }
+.cal { padding: 14px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal i { height: 34px; border-radius: 6px; background: var(--code); }
+.cal i.today { background: color-mix(in srgb, #c9505a 45%, transparent); }
+/* While the HUD is open: a dashed outline shows where the hot key will put the front window (or which window it
+   brings forward). Full-strength ink on Paper, full-strength paper on Ink: it must read over white windows too. */
+.ghost { position: absolute; z-index: 40; display: none; border: 2px dashed var(--ghost); border-radius: 10px; pointer-events: none;
+  background: var(--ghost-fill); }
+.ghost.on { display: block; }   /* shown at once, no fade: a fade caught half-way read as a faint outline */
+
+.shot { position: absolute; z-index: 45; border: 2px dashed var(--ghost); opacity: 0; transition: opacity .15s ease; pointer-events: none;
+  background: var(--ghost-fill); }
+.shot.on { opacity: 1; }
+/* The caption starts on the desk's left edge (the same guide the privacy text and the studio line start on) */
+.desk-note { grid-column: 2; font-size: 14px; color: var(--muted); }
+
+/* ---- Text below the demo ---- */
+.hero { text-align: center; padding-block: var(--gap-s); }
+.hero h1 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.2; letter-spacing: -0.01em; }
+.lede { color: var(--muted); max-width: var(--measure); margin: 12px auto 28px; font-size: 17px; }
+.install { display: grid; gap: 12px; max-width: var(--measure); margin-inline: auto; }
+.cmd { display: flex; align-items: center; gap: 10px; min-width: 0; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 8px 8px 8px 16px; }
+.cmd code { flex: 1; min-width: 0; font-size: 13.5px; white-space: nowrap; overflow-x: auto; text-align: left; }
+.cmd code::before { content: "$ "; color: var(--muted); }
+.copy { font: 500 13px var(--sys); cursor: pointer; color: var(--text); background: var(--code); border: 1px solid var(--line); border-radius: 7px; padding: 4px 12px; }
+.alt { font-size: 14px; color: var(--muted); }
+.alt a { color: var(--text); }
+
+.points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding-bottom: var(--gap); }
+.point { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
+.point h2 { font-size: 18px; margin-bottom: 6px; }
+.point p { color: var(--muted); font-size: 15px; }
+
+/* Privacy: the heading in the cap's column, the text in the desk's column */
+.section { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); column-gap: var(--gutter); row-gap: 10px;
+  align-items: start; padding-bottom: var(--gap); }
+.section h2 { font-size: 22px; line-height: 1.25; }
+.section .body { max-width: var(--measure); display: grid; gap: 10px; }
+.support { color: var(--muted); }
+
+/* How it works: numbered steps; the inspiration credit under them, quieter */
+.steps { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
+.steps li::marker { color: var(--muted); font-weight: 600; }
+.credit { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.credit a { color: var(--muted); }
+.credit a:hover { color: var(--text); }
+
+/* Recipes: a heading row, then cards in three columns (two, then one on narrower screens) */
+.recipes-wrap { padding-bottom: var(--gap); }
+.recipes-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 20px; margin-bottom: 18px; }
+.recipes-head h2 { font-size: 22px; line-height: 1.25; }
+.recipes-head p { color: var(--muted); }
+.recipes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.recipe { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 12px; padding: 18px 20px; }
+.recipe h3 { margin: 0; font-size: 16px; }
+.recipe p { color: var(--muted); font-size: 14.5px; }
+.recipe .how { margin-top: 2px; font-size: 13px; line-height: 26px; }
+.recipe pre { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--code); border: 1px solid var(--line);
+  font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 1220px) { .recipes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 820px) { .recipes { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+
+/* ---- Footer: the product's links, then the studio's signature (the same on every product page) ---- */
+.foot { display: grid; gap: 22px; border-top: 1px solid var(--line); padding-block: 22px 40px; font-size: 13px; color: var(--muted); }
+.foot a { color: var(--muted); }
+.foot a:hover { color: var(--text); }
+.foot .links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.studio { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.foot .studio-name { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 600; color: var(--text); align-self: center; text-decoration: none; }
+.studio-name svg { flex: none; }
+/* The studio lockup (masiolabs/brand): the light file on Paper, the dark file on Ink, following the page's look */
+.lockup { display: block; height: 24px; width: auto; }
+.lockup-dark { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-look="light"]) .lockup-light { display: none; } :root:not([data-look="light"]) .lockup-dark { display: block; } }
+:root[data-look="dark"] .lockup-light { display: none; }
+:root[data-look="dark"] .lockup-dark { display: block; }
+.studio-line { font-size: 14px; }
+.foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px 24px;
+  padding-top: 18px; border-top: 1px solid var(--line); }
+.legal { font-size: 12px; }
+
+/* Without JavaScript: one static picture of the gesture */
+.stage-static { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 48px 24px 0; text-align: center; }
+.stage-static p { max-width: 560px; color: var(--muted); }
+.static-caps { display: flex; align-items: center; gap: 22px; }
+.then { color: var(--muted); }
+
+/* ---- Middle widths: one 880 column for everything; the cap goes above the scene, side by side with its text ---- */
+@media (max-width: 1220px) {
+  :root { --page: 880px; --gap: 56px; --gap-s: 48px; }
+  .stage { grid-template-columns: minmax(0, 1fr); row-gap: 14px; }
+  .one { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; grid-template-areas: "cap trail" "cap under";
+    column-gap: 28px; justify-items: start; align-items: start; text-align: left; margin-bottom: 4px; }
+  .one .bigcap { grid-area: cap; --size: 168px; }
+  .trail { grid-area: trail; align-self: start; justify-content: flex-start; margin: 4px 0 0; }
+  .under { grid-area: under; align-items: flex-start; }
+  .meaning { align-items: flex-start; margin-top: 6px; }
+  .pickrow, .actions { justify-content: flex-start; }
+  .reply { position: static; margin-top: 12px; max-width: 520px; }
+  .desk-note { grid-column: 1; }
+  .section { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 820px) {
+  .points { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+
+/* ---- Phone: the cap on top under the thumb, the desk with the HUD over it ---- */
+@media (max-width: 600px) {
+  :root { --size: 132px; --gap: 40px; --gap-s: 32px; }
+  .wrap { width: calc(100% - 24px); }
+  .top { height: 52px; gap: 10px; }
+  .brandline { gap: 8px; }
+  .top nav a.hide-narrow { display: none; }
+  .nav-install { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 7px;
+    background: var(--code); border: 1px solid var(--line); color: var(--text) !important; font-weight: 500; }
+  .stage { display: flex; flex-direction: column; align-items: stretch; gap: 0; padding-top: 6px; }
+  .one { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 0; }
+  .one .bigcap { --size: 132px; margin-top: 6px; border-width: 2.5px 2.5px 8px; }
+  .bigcap:active, .bigcap.lit { transform: translateY(4px); border-bottom-width: 4px; }
+  .trail { align-self: center; font-size: 13.5px; min-height: 40px; justify-content: center; margin: 0; }
+  .under { align-items: center; }
+  .meaning { margin-top: 8px; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 6px; }
+  .meaning b { font-size: 18px; line-height: 27px; }
+  .meaning span { font-size: 13px; }
+  .actions, .pickrow { margin-top: 8px; justify-content: center; }
+  .reply { margin-top: 10px; max-width: none; }
+  .scene { margin-top: 14px; align-self: stretch; width: 100%; }   /* stretch: demo.js scales the desk to this width */
+  .desk-note { font-size: 13px; margin-top: 8px; text-align: center; }
+  .hero h1 { font-size: 21px; }
+  .lede { font-size: 15px; margin-bottom: 22px; }
+  .cmd code { font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+  .static-caps .bigcap.small { --size: 96px; }
+}
+@media (max-width: 359px) {
+  .by { display: none; }   /* the footer still carries the studio */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w, .bigcap, .shot { transition: opacity .15s ease; }
+  .w.raised { animation: none; }
+}
+
+/* Anchors from the header leave some air above the heading */
+#recipes, #install, #how { scroll-margin-top: 24px; }
+
+/* A recipe's command with its Copy button in the corner */
+.snippet { position: relative; }
+.snippet pre { padding-right: 64px; }
+.snippet .copy { position: absolute; top: 6px; right: 6px; }
+/* Desktop: step numbers hang in the gutter, so the step text starts on the same guide as the other paragraphs */
+@media (min-width: 1221px) { .steps { padding-left: 0; } }
+/* Phone: section headings stay below the headline's size */
+@media (max-width: 600px) {
+  .section h2, .recipes-head h2 { font-size: 19px; }
+  .recipe h3 { font-size: 15px; }
+}

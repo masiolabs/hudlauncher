@@ -1,10 +1,10 @@
 import Foundation
 
 // MARK: - App links
-/// The public addresses the app points to. Each is nil until it exists (the public repo and the website come with
-/// the public launch); where a link is nil, its button or menu item is not shown.
+/// The public addresses the app points to. Each is nil until it exists (the website comes with the landing); where
+/// a link is nil, its button or menu item is not shown.
 enum AppLinks {
-    static let github: URL? = nil
+    static let github = URL(string: "https://github.com/masiolabs/hudlauncher")
     static let website: URL? = nil
     /// The studio's donation page on Ko-fi (one page for every Masio Labs app).
     static let donation = URL(string: "https://ko-fi.com/masiolabs")

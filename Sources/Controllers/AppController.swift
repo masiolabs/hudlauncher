@@ -33,6 +33,7 @@ final class AppController {
 
     init() {
         hud.onAction = { [weak self] item in self?.runHUDCommand(item) }
+        hud.onClose = { [weak self] in self?.closeHUD() }
         hud.onFallbackKey = { [weak self] hotkey in self?.interceptor?.handleFallbackKey(hotkey) }
         loadConfig()
     }

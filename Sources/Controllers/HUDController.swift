@@ -7,6 +7,8 @@ final class HUDController {
     private var hudWindow: HUDWindow?
     /// A HUD button was clicked.
     var onAction: ((HUDCommand) -> Void)?
+    /// The footer's "esc close" was clicked.
+    var onClose: (() -> Void)?
     /// A key reached the HUD window itself because the event tap could not see it.
     var onFallbackKey: ((Hotkey) -> Void)?
 
@@ -50,6 +52,7 @@ final class HUDController {
         }
         win.level = .screenSaver; win.backgroundColor = .clear; win.isOpaque = false; win.hasShadow = true
         panel.onAction = { [weak self] item in self?.onAction?(item) }
+        panel.onClose = { [weak self] in self?.onClose?() }
         win.contentView?.addSubview(panel)
         self.hudWindow = win
         updateHUD()

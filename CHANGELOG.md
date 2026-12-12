@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-12
+
+### Added
+
+- About links to the GitHub repository.
+
+### Changed
+
+- The menu-bar menu starts with Settings…, Help and Welcome…; Open Log,
+  Stop Service and Quit moved to the bottom, so a quick click into the menu no
+  longer stops the service.
+- The HUD's footer says how a command runs: "Press a command's key" (pressing the
+  trigger again closes the HUD). Its "esc close" is now a button that closes the HUD.
+
+### Fixed
+
+- Help: what the first launch does, the display-* window values in the config
+  format, the Accessibility status wording, and that a click on a HUD row runs it.
+
 ## [1.7.0] - 2026-12-10
 
 The first public release.
@@ -175,5 +194,6 @@ First tagged release.
 - Focus returns to the previous app when the HUD is closed with the mouse trigger.
 - The separator between HUD sections no longer overlaps the last row of buttons.
 
-[Unreleased]: https://github.com/masiolabs/hudlauncher/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/masiolabs/hudlauncher/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/masiolabs/hudlauncher/releases/tag/v1.8.0
 [1.7.0]: https://github.com/masiolabs/hudlauncher/releases/tag/v1.7.0

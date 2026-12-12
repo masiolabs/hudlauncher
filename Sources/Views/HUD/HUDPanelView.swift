@@ -2,11 +2,17 @@ import Cocoa
 
 // MARK: - HUD panel
 /// The HUD's content: sections as columns (Apps, Windows, Shortcuts, Shell), each row key first, and a quiet
-/// footer (mark, name, esc close). Used by the HUD window, and drawn as is by Welcome and the Appearance preview,
-/// so "the HUD" looks the same wherever it appears.
+/// footer (mark, a one-line hint, an "esc close" button). Used by the HUD window, and drawn as is by Welcome and the
+/// Appearance preview, so "the HUD" looks the same wherever it appears.
 final class HUDPanelView: NSView {
+    /// The footer's hint: how a command runs (a newcomer would press the trigger again instead).
+    static let hint = "Press a command's key"
+
     /// A row was clicked.
     var onAction: ((HUDCommand) -> Void)?
+    /// The footer's "esc close" was clicked; nil = the button does nothing and does not react to the mouse
+    /// (the Appearance preview).
+    var onClose: (() -> Void)?
     /// A view put before a row's cap (Welcome's checkboxes); nil = none. Asked on every `render`.
     var leadingAccessory: ((HUDCommand) -> NSView?)?
     /// Width added in front of every row for `leadingAccessory`.
@@ -48,7 +54,10 @@ final class HUDPanelView: NSView {
             return HUDRowMetrics.columnWidth(capWidth: capWidths[i], nameWidth: names.max() ?? 0, icons: hasIcons[i])
                 + accessoryWidth
         }
-        let layout = HUDLayout(sections: zip(groups, widths).map { (count: $0.items.count, columnWidth: $1) })
+        let footer = showsFooter ? makeFooter() : nil
+        let layout = HUDLayout(
+            sections: zip(groups, widths).map { (count: $0.items.count, columnWidth: $1) },
+            footerWidth: footer?.width ?? 0)
         layoutInfo = layout
 
         for section in layout.sections {
@@ -68,8 +77,8 @@ final class HUDPanelView: NSView {
                     capWidth: capWidths[section.index], theme: theme)
             }
         }
-        if showsFooter {
-            addFooter(layout)
+        if let footer {
+            place(footer, in: layout)
             setFrameSize(NSSize(width: layout.width, height: layout.height))
         } else {
             // Without the footer the rows end `padding` above the bottom: move everything down by what the footer
@@ -118,44 +127,63 @@ final class HUDPanelView: NSView {
         return view
     }
 
-    private func addFooter(_ layout: HUDLayout) {
+    /// The footer's views, sized but not placed yet, and the width they need in a row.
+    private struct Footer {
+        static let markSize: CGFloat = 13
+        static let markGap: CGFloat = 6
+        /// The least room between the hint and the close button.
+        static let minGap: CGFloat = 16
+
+        let mark: NSImageView?
+        let hint: NSTextField
+        let close: HUDCloseButton
+
+        var width: CGFloat {
+            HUDRowMetrics.inset + (mark == nil ? 0 : Footer.markSize + Footer.markGap) + hint.frame.width
+                + Footer.minGap + close.frame.width + HUDRowMetrics.inset
+        }
+    }
+
+    private func makeFooter() -> Footer {
+        var markView: NSImageView?
+        if let mark = AppIcons.mark() {
+            let view = NSImageView(image: mark)
+            view.contentTintColor = palette.label
+            markView = view
+        }
+        let hint = NSTextField(labelWithString: HUDPanelView.hint)
+        hint.font = HUDCloseButton.font; hint.textColor = palette.label
+        hint.sizeToFit()
+        let close = HUDCloseButton(palette: palette)
+        if let onClose {
+            close.action = {
+                Log.debug("HUD close clicked")
+                onClose()
+            }
+        }
+        return Footer(mark: markView, hint: hint, close: close)
+    }
+
+    private func place(_ footer: Footer, in layout: HUDLayout) {
         let line = NSView(frame: layout.separatorFrame)
         line.wantsLayer = true
         line.layer?.backgroundColor = palette.line.cgColor
         addSubview(line)
         let f = layout.footerFrame
-        let footerFont = NSFont.systemFont(ofSize: 11, weight: .medium)
         var x = f.minX + HUDRowMetrics.inset
-        if let mark = AppIcons.mark() {
-            let markView = NSImageView(image: mark)
-            markView.contentTintColor = palette.label
-            markView.frame = NSRect(x: x, y: f.midY - 6.5, width: 13, height: 13)
-            addSubview(markView)
-            x += 13 + 6
+        if let mark = footer.mark {
+            let size = Footer.markSize
+            mark.frame = NSRect(x: x, y: f.midY - size / 2, width: size, height: size)
+            addSubview(mark)
+            x += size + Footer.markGap
         }
-        let name = NSTextField(labelWithString: "HUD Launcher")
-        name.font = footerFont; name.textColor = palette.label
-        name.sizeToFit()
-        name.frame.origin = NSPoint(x: x, y: (f.midY - name.frame.height / 2).rounded())
-        addSubview(name)
-
-        let close = NSTextField(labelWithString: "close")
-        close.font = footerFont; close.textColor = palette.label
-        close.sizeToFit()
+        footer.hint.frame.origin = NSPoint(x: x, y: (f.midY - footer.hint.frame.height / 2).rounded())
+        addSubview(footer.hint)
+        let close = footer.close
+        // The button's own padding sits outside the text, so its text ends where the footer's inset ends.
         close.frame.origin = NSPoint(
-            x: f.maxX - HUDRowMetrics.inset - close.frame.width, y: (f.midY - close.frame.height / 2).rounded())
+            x: f.maxX - HUDRowMetrics.inset - close.frame.width + HUDCloseButton.padding,
+            y: (f.midY - close.frame.height / 2).rounded())
         addSubview(close)
-        var escStyle = KeyCapView.Style.hud(Theme.defaultTheme)
-        escStyle.font = .systemFont(ofSize: 10, weight: .semibold)
-        escStyle.height = 16; escStyle.minWidth = 20; escStyle.padding = 4; escStyle.radius = 4
-        escStyle.text = palette.label
-        escStyle.fill = palette.label.withAlphaComponent(0.10)
-        escStyle.border = palette.label.withAlphaComponent(0.35)
-        let esc = KeyCapView(text: "esc", style: escStyle)
-        let size = esc.intrinsicContentSize
-        esc.frame = NSRect(
-            x: close.frame.minX - 5 - size.width, y: (f.midY - size.height / 2).rounded(), width: size.width,
-            height: size.height)
-        addSubview(esc)
     }
 }
