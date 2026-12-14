@@ -197,4 +197,21 @@ struct BindingRulesTests {
         }
         #expect(press("nosuchkey") != nil)
     }
+
+    @Test("config: an entry of an unknown type is not armed, and its key stays free for a later known entry")
+    func unknownTypeNotArmed() {
+        let items = [
+            HUDCommand(key: "x", label: "Future", type: "plugin", value: "v"), Self.it("x", "Known"),
+        ]
+        let commands = [
+            GlobalKey(trigger: "f13", label: "Future", type: "plugin", value: "v"), Self.cmd("f13", "Known"),
+        ]
+        let a = BindingRules.arm(triggers: ["opt+s"], globalCommands: commands, items: items)
+        #expect(a.hudItems.map { $0.1.label } == ["Known"])
+        #expect(a.globalCommands.map { $0.1.label } == ["Known"])
+        #expect(a.problems.count == 2)
+        #expect(
+            a.problems.contains { $0.owner == .hudItem(0) && $0.reason == BindingRules.reasonUnknownType("plugin") })
+        #expect(a.problems.contains { $0.owner == .globalCommand(0) && $0.reason.contains("«plugin»") })
+    }
 }

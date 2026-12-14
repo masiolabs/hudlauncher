@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-14
+
+### Changed
+
+- The HUD opens on the display with the mouse pointer, like Settings, Welcome and
+  About (it opened on the display with the menu bar).
+- Welcome follows the trigger and theme you have now, also while it is open; with
+  no trigger it says to add one in Settings › General.
+- Removing the last trigger warns that the HUD can then no longer be opened.
+- Settings says plainly when the config file is not valid JSON, with the line.
+
+### Fixed
+
+- A command of a type this version doesn't know no longer takes its key: the key
+  does nothing and is free for another command. Settings shows such entries read
+  only and counts them in its banner, instead of offering the Open app form.
+- Settings marks **Not active** only on a binding that is really not armed: of two
+  equal bindings only the later one, and a sixth trigger too.
+- Appearance says a theme is used once you save (it said "the next time it opens").
+- Help: several places now match what the app does (Use anyway, Discard, key
+  aliases, keys by their place on a US keyboard, clicks elsewhere keep the HUD open,
+  a save keeps only the fields the app knows).
+
 ## [1.8.1] - 2026-12-12
 
 ### Added

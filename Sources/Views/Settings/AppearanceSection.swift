@@ -23,7 +23,7 @@ final class AppearanceSection: FlippedView {
         let title = SettingsUI.label("HUD theme", size: 15, weight: .bold)
         title.frame = NSRect(x: pad, y: y, width: w, height: 20); addSubview(title); y += 22
         let sub = SettingsUI.label(
-            "Pick one; the HUD uses it the next time it opens.", size: 12, color: .secondaryLabelColor)
+            "Pick one; the HUD uses it once you save.", size: 12, color: .secondaryLabelColor)
         sub.frame = NSRect(x: pad, y: y, width: w, height: 16); addSubview(sub); y += 26
 
         let names = ThemePresets.all.map { $0.name } + ["Custom"]

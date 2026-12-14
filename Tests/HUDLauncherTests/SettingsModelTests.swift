@@ -226,4 +226,27 @@ struct SettingsModelTests {
         trig.release()
         #expect(m.global.triggers == ["btn5"])
     }
+
+    // MARK: - Not active marks
+    @Test("Not active: of two equal bindings only the later is marked; a trigger past the fifth is marked")
+    func notArmedOnlyLater() {
+        let m = model()
+        m.global.triggers = ["opt+s", "alt+s", "f1", "f2", "f3", "f4"]
+        m.globalCommands = [GlobalKey(trigger: "opt+s", label: "Clash", type: "shell", value: "date")]
+        #expect(m.notArmedReason(.trigger(0)) == nil)
+        #expect(m.notArmedReason(.trigger(1))?.hasPrefix("Already used by HUD trigger 1") == true)
+        #expect(m.notArmedReason(.trigger(2)) == nil)
+        #expect(m.notArmedReason(.trigger(5))?.contains("At most 5") == true)
+        #expect(m.notArmedReason(.globalCommand(0))?.hasPrefix("Already used by HUD trigger 1") == true)
+        m.items = [Self.hud[0], HUDCommand(key: "t", label: "Twin", type: "app", value: "Twin", iconPath: nil)]
+        #expect(m.notArmedReason(.hudItem(0)) == nil)
+        #expect(m.notArmedReason(.hudItem(1)) != nil)
+    }
+
+    @Test("Not active: an entry of an unknown type is marked with its type")
+    func notArmedUnknownType() {
+        let m = model()
+        m.items.append(HUDCommand(key: "z", label: "Future", type: "plugin", value: "v", iconPath: nil))
+        #expect(m.notArmedReason(.hudItem(2)) == BindingRules.reasonUnknownType("plugin"))
+    }
 }

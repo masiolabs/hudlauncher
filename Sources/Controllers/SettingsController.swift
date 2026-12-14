@@ -180,11 +180,16 @@ final class SettingsController: NSViewController, NSTableViewDataSource, NSTable
         showSection(selectedSection)
     }
 
-    /// Shows the problems of the last read above the sections; returns where the sections start.
-    private func layoutBanner() -> CGFloat {
-        let colorProblems = model.global.theme.invalidColors.count
-        let entryProblems = max(0, model.problems.count - colorProblems)
+    /// The banner's words for the problems of the last read, nil when there is nothing to say. A file that is not
+    /// JSON is told on its own: nothing of it was read, so the counts of the other problems do not apply.
+    static func bannerText(problems: [String], colorProblems: Int, unknownTypes: Int) -> String? {
+        if let notJSON = problems.first(where: { $0.hasPrefix(ConfigStore.notJSONPrefix) }) {
+            let line = notJSON.range(of: #"line \d+"#, options: .regularExpression).map { " (\(notJSON[$0]))" } ?? ""
+            return "The config file is not valid JSON\(line): the last good config is in use. "
+                + "Fix the file; your next save in Settings replaces it, and the broken file is kept as a backup."
+        }
         var lines: [String] = []
+        let entryProblems = max(0, problems.count - colorProblems)
         if entryProblems > 0 {
             lines.append(
                 entryProblems == 1
@@ -192,11 +197,30 @@ final class SettingsController: NSViewController, NSTableViewDataSource, NSTable
                     : "\(entryProblems) entries in the config could not be read and were skipped.")
         }
         if colorProblems > 0 { lines.append("Some theme colors were not colors; see Appearance.") }
-        guard !lines.isEmpty else { banner.isHidden = true; return 0 }
-        lines.append("The file as it was is kept as a backup when Settings first saves.")
+        if !lines.isEmpty { lines.append("The file as it was is kept as a backup when Settings first saves.") }
+        if unknownTypes > 0 {
+            lines.append(
+                unknownTypes == 1
+                    ? "1 entry has a type this version does not know: its key does nothing, and it is kept as it is."
+                    : "\(unknownTypes) entries have a type this version does not know: their keys do nothing, and "
+                        + "they are kept as they are.")
+        }
+        return lines.isEmpty ? nil : lines.joined(separator: " ")
+    }
+
+    /// Shows the problems of the last read above the sections; returns where the sections start.
+    private func layoutBanner() -> CGFloat {
+        let unknown = (model.items.map(\.type) + model.globalCommands.map(\.type))
+            .filter { ActionType(rawValue: $0) == nil }
+        guard
+            let text = SettingsController.bannerText(
+                problems: model.problems, colorProblems: model.global.theme.invalidColors.count,
+                unknownTypes: unknown.count)
+        else { banner.isHidden = true; return 0 }
         banner.isHidden = false
-        bannerText.stringValue = lines.joined(separator: " ")
-        bannerText.toolTip = model.problems.joined(separator: "\n")
+        bannerText.stringValue = text
+        bannerText.toolTip = (model.problems + Set(unknown).sorted().map { "Type «\($0)» is not known" })
+            .joined(separator: "\n")
         let pad = SettingsUI.contentInset
         let w = content.frame.width - pad * 2
         let textHeight = SettingsUI.height(of: bannerText, width: w - 170)

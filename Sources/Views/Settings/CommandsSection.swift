@@ -280,12 +280,20 @@ final class CommandsSection: FlippedView, NSTableViewDataSource, NSTableViewDele
                 guard let self = self else { return nil }
                 return self.model.itemConflict(hotkey, except: self.selected)
             }
+            keyField.notArmed = { [weak self] in
+                guard let self = self else { return nil }
+                return self.model.notArmedReason(.hudItem(self.selected))
+            }
             keyField.restingHint = "A single letter is fine here: it only works while the HUD is open."
         case .global:
             keyField.refusalRules = { BindingRules.triggerRefusal }
             keyField.conflict = { [weak self] hotkey in
                 guard let self = self else { return nil }
                 return self.model.triggerConflict(hotkey, except: .globalCommand(self.selected))
+            }
+            keyField.notArmed = { [weak self] in
+                guard let self = self else { return nil }
+                return self.model.notArmedReason(.globalCommand(self.selected))
             }
             keyField.restingHint = "Same rules as the HUD triggers: no lone letters, see General."
         }
@@ -464,6 +472,11 @@ final class CommandsSection: FlippedView, NSTableViewDataSource, NSTableViewDele
         showHead(e)
         if nameField.stringValue != e.label { nameField.stringValue = e.label }
         keyField.setValue(e.key)
+        // An entry of an unknown type is read only: its name and key cannot be changed here.
+        let known = e.actionType != nil
+        nameField.isEditable = known
+        nameField.isEnabled = known
+        keyField.isReadOnly = !known
         actionEditor.reload()
         layoutEditor()
     }
@@ -485,7 +498,8 @@ final class CommandsSection: FlippedView, NSTableViewDataSource, NSTableViewDele
             case .shell?: action = "Runs a shell command"
             case .window?:
                 action = WindowCommand(rawValue: e.value)?.focusDirection == nil ? "Moves a window" : "Focuses a window"
-            case .app?, nil: action = "Opens an app"
+            case .app?: action = "Opens an app"
+            case nil: action = "Type «\(e.type)» not known"
             }
             headSubtitle.stringValue = "\(action), from any app"
         }

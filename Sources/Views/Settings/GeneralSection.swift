@@ -76,6 +76,7 @@ final class GeneralSection: FlippedView {
             field.allowsClear = false  // the row's Remove removes the trigger
             field.refusalRules = { BindingRules.triggerRefusal }
             field.conflict = { [weak self] hotkey in self?.model.triggerConflict(hotkey, except: .trigger(i)) }
+            field.notArmed = { [weak self] in self?.model.notArmedReason(.trigger(i)) }
             field.onChange = { [weak self] value in
                 guard let self = self, self.model.global.triggers.indices.contains(i) else { return }
                 self.model.global.triggers[i] = value
@@ -298,15 +299,31 @@ final class GeneralSection: FlippedView {
             remove(at: index)
             return
         }
+        let others = model.global.triggers.enumerated().filter { $0.offset != index }.map(\.element)
+        let words = GeneralSection.removeTriggerText(text, others: others)
         let alert = NSAlert()
-        alert.messageText = "Remove trigger \(Hotkey(text) != nil ? KeyCap.text(text) : text)?"
-        alert.informativeText = "It no longer opens the HUD once you save."
+        alert.messageText = words.title
+        alert.informativeText = words.info
         alert.addButton(withTitle: "Remove").hasDestructiveAction = true
         alert.addButton(withTitle: "Cancel")
         alert.beginSheetModal(for: window) { [weak self] response in
             guard response == .alertFirstButtonReturn else { return }
             self?.remove(at: index)
         }
+    }
+
+    /// What Remove asks before removing the trigger `text`. When no other trigger that can be read is left, it
+    /// warns that the HUD can no longer be opened; removing stays allowed (global keys keep working).
+    static func removeTriggerText(_ text: String, others: [String]) -> (title: String, info: String) {
+        let title = "Remove trigger \(Hotkey(text) != nil ? KeyCap.text(text) : text)?"
+        guard others.contains(where: { Hotkey($0) != nil }) else {
+            return (
+                title,
+                "This is the last trigger: without one, the HUD cannot be opened once you save. Global keys keep "
+                    + "working. Add a trigger here to bring the HUD back."
+            )
+        }
+        return (title, "It no longer opens the HUD once you save.")
     }
 
     private func remove(at index: Int) {

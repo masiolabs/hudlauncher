@@ -49,7 +49,7 @@ final class ConfigStore {
             root = try JSONDecoder().decode(ConfigRoot.self, from: data)
             problems = root.problems
         } catch {
-            problems = ["The config file could not be read as JSON: \(ConfigStore.describe(error))"]
+            problems = [ConfigStore.notJSONPrefix + ConfigStore.describe(error)]
         }
         backupPending = !problems.isEmpty
         return true
@@ -96,6 +96,9 @@ final class ConfigStore {
     }
 
     /// A short English description of a JSON reading error.
+    /// How the one problem of a file that is not valid JSON begins (Settings words its banner from it).
+    static let notJSONPrefix = "The config file could not be read as JSON: "
+
     static func describe(_ error: Error) -> String {
         if let decoding = error as? DecodingError {
             switch decoding {

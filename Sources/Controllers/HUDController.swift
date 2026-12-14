@@ -19,12 +19,12 @@ final class HUDController {
 
     var isVisible: Bool { hudWindow?.isVisible == true }
 
-    /// Shows the HUD centred and in front with these commands and colors.
+    /// Shows the HUD in front with these commands and colors, centred on the display with the mouse pointer.
     func show(items: [HUDCommand], theme: Theme) {
         self.items = items
         self.theme = theme
         if hudWindow == nil { createHUD() } else { updateHUD() }
-        hudWindow?.center()
+        hudWindow?.centerOnPointerDisplay()
         hudWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }

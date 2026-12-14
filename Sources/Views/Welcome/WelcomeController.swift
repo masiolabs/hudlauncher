@@ -17,10 +17,13 @@ final class WelcomeController: NSViewController {
     var onOpenDonation: (() -> Void)?
     /// The user clicked Open System Settings: AppController opens the Accessibility pane (no system prompt).
     var onRequestPermission: (() -> Void)?
-    /// The first HUD trigger as written in the config ("opt+s").
-    var trigger = "opt+s"
+    /// The first HUD trigger as written in the config ("opt+s"); nil when the config has none.
+    private(set) var trigger: String?
     /// The HUD's colours, so the starter set looks like the user's own HUD.
-    var theme = Theme.defaultTheme
+    private(set) var theme = Theme.defaultTheme
+    /// The trigger and theme in the config now (AppController); read on every refresh, so Welcome follows a change
+    /// made in Settings or in the file while it is open.
+    var currentLook: (() -> (trigger: String?, theme: Theme))?
     /// The donation link's label; nil = no donation link (no URL yet).
     var donationTitle: String?
 
@@ -38,6 +41,8 @@ final class WelcomeController: NSViewController {
     private var tryMark: NSImageView!
     private var tryTitle: NSTextField!
     private var tryBox: NSView!
+    private var tryChangeHint: NSTextField!
+    private var pictureBox: NSView!
     private var tryWaiting: [NSView] = []
     private var tryDone: [NSView] = []
     private var doneButton: NSButton!
@@ -50,6 +55,7 @@ final class WelcomeController: NSViewController {
     private var contentWidth: CGFloat { WelcomeController.width - pad * 2 }
 
     override func loadView() {
+        if let look = currentLook?() { trigger = look.trigger; theme = look.theme }
         let root = FlippedView(frame: NSRect(x: 0, y: 0, width: WelcomeController.width, height: 700))
         view = root
         var y: CGFloat = 22
@@ -114,12 +120,20 @@ final class WelcomeController: NSViewController {
     // MARK: - Parts
 
     private func addPicture(to root: NSView, y: CGFloat) -> CGFloat {
-        let box = SettingsUI.box()
-        box.frame = NSRect(x: pad, y: y, width: contentWidth, height: 40)
-        root.addSubview(box)
+        pictureBox = SettingsUI.box()
+        pictureBox.frame = NSRect(x: pad, y: y, width: contentWidth, height: 40)
+        root.addSubview(pictureBox)
+        fillPicture()
+        return y + 40
+    }
+
+    /// The one-line picture of the idea with the current trigger.
+    private func fillPicture() {
+        pictureBox.subviews.forEach { $0.removeFromSuperview() }
         var parts: [NSView] = []
         let hero = KeyCapView.Style.system(height: 24)
-        parts.append(KeyCapView(text: KeyCap.text(trigger), style: hero))
+        // With no trigger the picture still shows the idea, with a cap that says "trigger".
+        parts.append(KeyCapView(text: trigger.map(KeyCap.text) ?? "trigger", style: hero))
         parts.append(SettingsUI.label("opens the HUD", size: 12, color: .secondaryLabelColor))
         parts.append(arrow())
         parts.append(KeyCapView(text: "S", style: hero))
@@ -138,10 +152,9 @@ final class WelcomeController: NSViewController {
         for p in parts {
             let w = width(of: p), h = height(of: p)
             p.frame = NSRect(x: x, y: (40 - h) / 2, width: w, height: h)
-            box.addSubview(p)
+            pictureBox.addSubview(p)
             x += w + gap
         }
-        return y + 40
     }
 
     private func width(of v: NSView) -> CGFloat {
@@ -250,33 +263,10 @@ final class WelcomeController: NSViewController {
         tryBox.frame = NSRect(x: pad + 30, y: y, width: contentWidth - 30, height: 36)
         root.addSubview(tryBox)
 
-        // Waiting: "Press [⌥S] (opt+S) in any app."  ...  "Waiting for the HUD to open…"
-        var x: CGFloat = 12
-        let press = SettingsUI.label("Press", size: 13); press.sizeToFit()
-        let cap = KeyCapView(text: KeyCap.text(trigger), style: .system())
-        let words = SettingsUI.label(
-            KeyCap.words(trigger).map { "(\($0))" } ?? "", size: 13, color: .secondaryLabelColor)
-        words.sizeToFit()
-        let rest = SettingsUI.label("in any app.", size: 13); rest.sizeToFit()
-        for v in [press, cap, words, rest] as [NSView] {
-            let w = width(of: v), h = height(of: v)
-            v.frame = NSRect(x: x, y: (36 - h) / 2, width: w, height: h)
-            tryBox.addSubview(v)
-            x += w + 7
-        }
-        let wait = SettingsUI.label("Waiting for the HUD to open…", size: 12, color: .secondaryLabelColor)
-        wait.sizeToFit()
-        wait.frame.origin = NSPoint(x: tryBox.frame.width - 12 - wait.frame.width, y: (36 - wait.frame.height) / 2)
-        tryBox.addSubview(wait)
-        let spinner = NSProgressIndicator(
-            frame: NSRect(x: wait.frame.minX - 20, y: 10, width: 16, height: 16))
-        spinner.style = .spinning; spinner.controlSize = .small
-        spinner.startAnimation(nil)
-        tryBox.addSubview(spinner)
-        tryWaiting = [press, cap, words, rest, wait, spinner]
+        fillTryWaiting()
 
         // Done: "The HUD opened. Press a letter to run a command, or [esc] to close it."
-        x = 12
+        var x: CGFloat = 12
         let opened = SettingsUI.label("The HUD opened. Press a letter to run a command, or", size: 13)
         opened.sizeToFit()
         let esc = KeyCapView(text: "esc", style: .system())
@@ -293,7 +283,49 @@ final class WelcomeController: NSViewController {
             "You can change this key in Settings › General.", size: 11, color: .secondaryLabelColor)
         change.frame = NSRect(x: pad + 30, y: y, width: contentWidth - 30, height: 15)
         root.addSubview(change)
+        tryChangeHint = change
+        change.isHidden = trigger == nil
         return y + 15 + 10
+    }
+
+    /// The waiting line of Try it: "Press [⌥S] (opt+S) in any app." with the current trigger, or, with no trigger,
+    /// that there is none and where to add one.
+    private func fillTryWaiting() {
+        tryWaiting.forEach { $0.removeFromSuperview() }
+        var parts: [NSView]
+        if let trigger = trigger {
+            let press = SettingsUI.label("Press", size: 13); press.sizeToFit()
+            let cap = KeyCapView(text: KeyCap.text(trigger), style: .system())
+            let words = SettingsUI.label(
+                KeyCap.words(trigger).map { "(\($0))" } ?? "", size: 13, color: .secondaryLabelColor)
+            words.sizeToFit()
+            let rest = SettingsUI.label("in any app.", size: 13); rest.sizeToFit()
+            parts = [press, cap, words, rest]
+        } else {
+            let none = SettingsUI.label("No trigger set: add one in Settings › General.", size: 13); none.sizeToFit()
+            parts = [none]
+        }
+        var x: CGFloat = 12
+        for v in parts {
+            let w = width(of: v), h = height(of: v)
+            v.frame = NSRect(x: x, y: (36 - h) / 2, width: w, height: h)
+            tryBox.addSubview(v)
+            x += w + 7
+        }
+        if trigger != nil {
+            let wait = SettingsUI.label("Waiting for the HUD to open…", size: 12, color: .secondaryLabelColor)
+            wait.sizeToFit()
+            wait.frame.origin = NSPoint(
+                x: tryBox.frame.width - 12 - wait.frame.width, y: (36 - wait.frame.height) / 2)
+            tryBox.addSubview(wait)
+            let spinner = NSProgressIndicator(frame: NSRect(x: wait.frame.minX - 20, y: 10, width: 16, height: 16))
+            spinner.style = .spinning; spinner.controlSize = .small
+            spinner.startAnimation(nil)
+            tryBox.addSubview(spinner)
+            parts += [wait, spinner]
+        }
+        tryWaiting = parts
+        tryWaiting.forEach { $0.isHidden = tried }
     }
 
     private func addRule(to root: NSView, y: CGFloat) -> CGFloat {
@@ -378,6 +410,16 @@ final class WelcomeController: NSViewController {
     /// Re-reads the checkboxes and marks from the config and the permission.
     func refresh() {
         guard isViewLoaded else { return }
+        if let look = currentLook?() {
+            if look.trigger != trigger {
+                trigger = look.trigger
+                fillPicture()
+                fillTryWaiting()
+                tryChangeHint.isHidden = trigger == nil
+            }
+            theme = look.theme
+            panel.appearance = NSAppearance(named: ThemeColor.isLight(theme.background) ? .aqua : .darkAqua)
+        }
         panel.render(items: StarterSet.items, theme: theme)
         let count = StarterSet.items.filter { isInConfig?($0) ?? false }.count
         countLabel.stringValue = "\(count) of \(StarterSet.items.count) in your HUD"

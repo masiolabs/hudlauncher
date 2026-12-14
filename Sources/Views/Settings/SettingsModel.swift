@@ -142,6 +142,13 @@ final class SettingsModel {
         }
     }
 
+    /// Why the binding of `owner` in the draft would not be armed, by the same rules the app arms the saved config
+    /// with; nil when it would be.
+    func notArmedReason(_ owner: BindingRules.Problem.Owner) -> String? {
+        BindingRules.arm(triggers: global.triggers, globalCommands: globalCommands, items: items).problems
+            .first { $0.owner == owner }?.reason
+    }
+
     // MARK: - Conflicts
     enum Owner: Equatable { case trigger(Int), globalCommand(Int) }
 

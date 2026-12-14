@@ -1,0 +1,20 @@
+{
+  "global": {
+    "triggers": ["ctrl+opt+f19", "alt+ctrl+f19", "ctrl+opt+f16", "ctrl+opt+f15", "ctrl+opt+f14", "ctrl+opt+f13"],
+    "theme": { "base": "#1e1e2e", "mauve": "#cba6f7", "green": "#a6e3a1", "text": "#cdd6f4" }
+  },
+  "items": [
+    { "key": "t", "label": "Probe HUD item", "type": "shell",
+      "value": "date '+%H:%M:%S hud-item' >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "key": "x", "label": "Future plugin", "type": "plugin", "value": "something" },
+    { "key": "x", "label": "Known on x", "type": "shell",
+      "value": "date '+%H:%M:%S known-x' >> \"$HUDLAUNCHER_HOME/fired\"" }
+  ],
+  "globalCommands": [
+    { "trigger": "ctrl+opt+f18", "label": "Probe global key", "type": "shell",
+      "value": "date '+%H:%M:%S global-key' >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "trigger": "ctrl+opt+f19", "label": "Clash with trigger", "type": "shell",
+      "value": "date '+%H:%M:%S clash' >> \"$HUDLAUNCHER_HOME/fired\"" },
+    { "trigger": "ctrl+opt+f17", "label": "Future global", "type": "plugin", "value": "something" }
+  ]
+}

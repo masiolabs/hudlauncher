@@ -20,6 +20,9 @@ final class ActionEditor: FlippedView, NSComboBoxDataSource, NSComboBoxDelegate,
     private let keysPane = FlippedView()
     private let shellPane = FlippedView()
     private let windowPane = FlippedView()
+    /// An entry of a type this version does not know: read only, it says so and keeps the entry as it is.
+    private let unknownPane = FlippedView()
+    private let unknownText = SettingsUI.wrapping("", size: 12, color: .labelColor)
     private var windowButtons: [WindowCommand: NSButton] = [:]
     private let windowText = SettingsUI.wrapping("")
 
@@ -63,11 +66,11 @@ final class ActionEditor: FlippedView, NSComboBoxDataSource, NSComboBoxDelegate,
     init(width: CGFloat) {
         self.width = width
         super.init(frame: NSRect(x: 0, y: 0, width: width, height: 260))
-        for pane in [appPane, keysPane, shellPane, windowPane] {
+        for pane in [appPane, keysPane, shellPane, windowPane, unknownPane] {
             pane.frame = NSRect(x: 0, y: 0, width: width, height: 260)
             addSubview(pane)
         }
-        buildAppPane(); buildKeysPane(); buildShellPane(); buildWindowPane()
+        buildAppPane(); buildKeysPane(); buildShellPane(); buildWindowPane(); buildUnknownPane()
         shellObserver = NotificationCenter.default.addObserver(
             forName: ShellRunner.didFinish, object: nil, queue: .main
         ) { [weak self] note in
@@ -102,6 +105,12 @@ final class ActionEditor: FlippedView, NSComboBoxDataSource, NSComboBoxDelegate,
         [cliText, moveToShellButton].forEach(cliBox.addSubview)
         cliBox.isHidden = true
         [caption, appBox, chooseButton, appIconView, appPathLabel, appHint, cliBox].forEach(appPane.addSubview)
+    }
+
+    private func buildUnknownPane() {
+        let caption = SettingsUI.caption("Action"); caption.frame = NSRect(x: 0, y: 0, width: width, height: 14)
+        unknownText.frame = NSRect(x: 0, y: 18, width: width, height: 30)
+        [caption, unknownText].forEach(unknownPane.addSubview)
     }
 
     private func buildKeysPane() {
@@ -231,6 +240,7 @@ final class ActionEditor: FlippedView, NSComboBoxDataSource, NSComboBoxDelegate,
         keysPane.isHidden = type != .keys
         shellPane.isHidden = type != .shell
         windowPane.isHidden = type != .window
+        unknownPane.isHidden = type != nil
         switch type {
         case .window?:
             showWindowCommand(WindowCommand(rawValue: e.value))
@@ -242,11 +252,22 @@ final class ActionEditor: FlippedView, NSComboBoxDataSource, NSComboBoxDelegate,
             if commandView.string != e.value { commandView.string = e.value }
             showLastResult()
             contentHeight = shellPane.frame.height
-        case .app?, nil:
+        case .app?:
             if appBox.stringValue != e.value { appBox.stringValue = e.value }
             showAppState(e)
+        case nil:
+            unknownText.stringValue = ActionEditor.unknownTypeText(e.type)
+            unknownText.frame.size.height = SettingsUI.height(of: unknownText, width: width)
+            unknownPane.frame.size.height = unknownText.frame.maxY
+            contentHeight = unknownPane.frame.height
         }
         frame.size.height = contentHeight
+    }
+
+    /// What the form says about an entry of an unknown type.
+    static func unknownTypeText(_ type: String) -> String {
+        "Its type «\(type)» is not known to this version of HUD Launcher, so its key does nothing. Settings shows "
+            + "it read only and keeps it in the config file as it is; edit it there, or delete it here."
     }
 
     private func showWindowCommand(_ command: WindowCommand?) {

@@ -21,6 +21,11 @@ enum BindingRules {
     static let reasonPressMouse = "Press keys sends keys, not mouse buttons."
     static let reasonPressLone = "Press keys needs a key; a modifier alone cannot be pressed."
 
+    /// Why an entry of a type this version does not know is not armed (the entry itself is kept in the file).
+    static func reasonUnknownType(_ type: String) -> String {
+        "Its type «\(type)» is not known to this version of HUD Launcher."
+    }
+
     /// Why `hotkey` cannot be a HUD trigger or a global command, if it cannot.
     static func triggerRefusal(_ hotkey: Hotkey) -> String? {
         let key = hotkey.key
@@ -68,8 +73,9 @@ enum BindingRules {
         let reason: String
     }
 
-    /// The bindings a config arms, in order, and the problems of those it does not arm. Refused bindings and the
-    /// later of two equal ones (triggers and global commands share one space; HUD items their own) are dropped.
+    /// The bindings a config arms, in order, and the problems of those it does not arm. Refused bindings, entries of
+    /// an unknown type, triggers past the fifth and the later of two equal ones (triggers and global commands share
+    /// one space; HUD items their own) are dropped. Settings marks "Not active" from these same problems.
     struct Armed {
         var triggers: [Hotkey] = []
         var globalCommands: [(Hotkey, GlobalKey)] = []
@@ -105,7 +111,10 @@ enum BindingRules {
         }
         for (i, command) in globalCommands.enumerated() {
             guard let hotkey = parse(command.trigger, .globalCommand(i)) else { continue }
-            if let reason = triggerRefusal(hotkey) {
+            if command.actionType == nil {
+                armed.problems.append(
+                    Problem(owner: .globalCommand(i), text: command.trigger, reason: reasonUnknownType(command.type)))
+            } else if let reason = triggerRefusal(hotkey) {
                 armed.problems.append(Problem(owner: .globalCommand(i), text: command.trigger, reason: reason))
             } else if let first = owners[hotkey] {
                 armed.problems.append(
@@ -118,7 +127,9 @@ enum BindingRules {
         var itemOwners: [Hotkey: String] = [:]
         for (i, item) in items.enumerated() {
             guard let hotkey = parse(item.key, .hudItem(i)) else { continue }
-            if let reason = itemKeyRefusal(hotkey, triggers: armed.triggers) {
+            if item.actionType == nil {
+                armed.problems.append(Problem(owner: .hudItem(i), text: item.key, reason: reasonUnknownType(item.type)))
+            } else if let reason = itemKeyRefusal(hotkey, triggers: armed.triggers) {
                 armed.problems.append(Problem(owner: .hudItem(i), text: item.key, reason: reason))
             } else if let first = itemOwners[hotkey] {
                 armed.problems.append(Problem(owner: .hudItem(i), text: item.key, reason: "Already used by \(first)."))

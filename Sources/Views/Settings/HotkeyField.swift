@@ -12,6 +12,10 @@ final class HotkeyField: NSView {
     var refusalRules: () -> (Hotkey) -> String? = { { _ in nil } }
     /// Who else uses this hotkey, if anyone: their name and how to free it.
     var conflict: (Hotkey) -> (owner: String, release: () -> Void)? = { _ in nil }
+    /// Why the binding as it stands in the draft would not be armed (BindingRules.arm's problem for this field),
+    /// nil when it would be. When set, it alone decides the "Not active" mark: of two equal bindings only the later
+    /// is marked, and a trigger past the fifth is marked too. Unset, the field checks its own rules and `conflict`.
+    var notArmed: (() -> String?)?
     /// The new value (normalized hotkey text, "" when removed).
     var onChange: ((String) -> Void)?
     weak var recorder: KeyInterceptor?
@@ -19,6 +23,10 @@ final class HotkeyField: NSView {
     var allowsClear = true { didSet { updateClearButton() } }
 
     private(set) var value = ""
+    /// Shows the value with no Record or clear button (an entry Settings may not change).
+    var isReadOnly = false {
+        didSet { recordButton.isHidden = isReadOnly; updateClearButton() }
+    }
     private var recordingID: Int?
     private var pending: (hotkey: Hotkey, owner: String, release: () -> Void)?
 
@@ -92,12 +100,14 @@ final class HotkeyField: NSView {
 
     var isRecording: Bool { recordingID != nil }
 
-    /// Shows `text` as the bound hotkey; a binding the rules refuse is marked as not active.
+    /// Shows `text` as the bound hotkey; a binding that would not be armed is marked as not active.
     func setValue(_ text: String) {
         value = text
         showValue()
         hint("")
-        if let hotkey = Hotkey(text), !text.isEmpty {
+        if let notArmed = notArmed {
+            if let reason = notArmed() { hint("Not active: \(reason)", color: .systemRed) }
+        } else if let hotkey = Hotkey(text), !text.isEmpty {
             if let reason = refusalRules()(hotkey) {
                 hint("Not active: \(reason)", color: .systemRed)
             } else if let other = conflict(hotkey) {
@@ -116,7 +126,7 @@ final class HotkeyField: NSView {
     }
 
     private func updateClearButton() {
-        clearButton.isHidden = !allowsClear || value.isEmpty || isRecording || pending != nil
+        clearButton.isHidden = !allowsClear || isReadOnly || value.isEmpty || isRecording || pending != nil
     }
 
     /// Removes the binding (the entry stays, with nothing bound).

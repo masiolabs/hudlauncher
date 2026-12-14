@@ -31,7 +31,7 @@ HUD Launcher binds things that are hard to remember (apps, key combos, shell com
 
 How the HUD works:
 
-- Press a trigger to open the HUD. Press it again, or <kbd>esc</kbd>, or click **esc close** at its bottom right, to close it.
+- Press a trigger to open the HUD. Press it again, or <kbd>esc</kbd>, or click **esc close** at its bottom right, to close it. A click on another window does not close it: while it is open, the HUD takes your keys.
 - Press a command's key, or click its row: the HUD closes and the action runs. Keys and window actions go to the app that was in front before the HUD opened.
 - While the HUD is open, it takes every key and mouse button 3 and up. Keys that aren't bound do nothing, and global keys don't fire.
 
@@ -42,7 +42,7 @@ When to use which:
 
 ## Getting started
 
-On the first launch a **Welcome** page walks you through it: what HUD Launcher is, the Accessibility permission, a starter set of HUD commands (uncheck what you don't want), and a first press of the trigger. Open it again any time from the menu-bar icon › **Welcome…**.
+On the first launch a **Welcome** page walks you through it: what HUD Launcher is, the Accessibility permission, a starter set of HUD commands (uncheck what you don't want: a click on its row does it too), and a first press of the trigger. Open it again any time from the menu-bar icon › **Welcome…**.
 
 The starter set, all on apps and keys every Mac has:
 
@@ -71,7 +71,7 @@ Settings has five sections:
 | **Appearance** | HUD theme (Ink, Paper, Mocha, Latte, Cyberpunk, Retro, or your own four colors). Settings and the other windows follow the system's light or dark look. |
 | **Help** | This guide. <kbd>⌘F</kbd> (cmd+F) finds text in it. The menu-bar icon › **Help** opens it too. |
 
-Changes take effect when you click **Save** at the bottom left, or press <kbd>⌘S</kbd> (cmd+S); until then the HUD and global keys work as before. **Discard** returns everything to the last save, and closing Settings with unsaved changes asks whether to save them. Deleting a command and removing a trigger ask first. If the config file changes on disk while you have unsaved changes, Settings offers **Reload** (take the file, drop your changes) or **Keep mine** (your next Save writes over it). **Reveal config file** shows the config in Finder.
+Changes take effect when you click **Save** at the bottom left, or press <kbd>⌘S</kbd> (cmd+S); until then the HUD and global keys work as before. **Discard** asks first, then returns everything to the last save (or to the file, if it changed on disk meanwhile), and closing Settings with unsaved changes asks whether to save them. Deleting a command and removing a trigger ask first. If the config file changes on disk while you have unsaved changes, Settings offers **Reload** (take the file, drop your changes) or **Keep mine** (your next Save writes over it). **Reveal config file** shows the config in Finder.
 
 ## Recipes: everyday pains, solved
 
@@ -177,7 +177,7 @@ Details:
 - <kbd>esc</kbd> (without modifiers) cancels. Recording stops by itself after 15 seconds.
 - While recording, none of your bindings fire.
 - A lone right Command or right Option key is recorded when you release it.
-- If the combo is already used by another trigger or global key, you get a warning: **Use anyway** moves it here and clears it there; **Cancel** keeps things as they were. HUD commands warn the same way about other HUD commands.
+- If the combo is already used by another trigger or global key, you get a warning: **Use anyway** moves it here: a trigger that had it is removed, a global key that had it is left with no key. **Cancel** keeps things as they were. HUD commands warn the same way about other HUD commands; Use anyway leaves the other command with no key.
 
 ## What can't be bound, and why
 
@@ -210,7 +210,7 @@ Any key or mouse button 3 and up, a single letter included, except:
 
 ### In a config edited by hand
 
-A binding that breaks these rules, or a second binding of the same combo, is not armed: the first one wins, and the reason is written to the log. Triggers and global keys share one pool of combos; HUD commands have their own.
+A binding that breaks these rules, or a second binding of the same combo, is not armed: the first one wins. Settings shows it in red under the key, **Not active:** with the reason (only the binding that is not armed is marked, never the one that wins), and the reason is also written to the log. Triggers and global keys share one pool of combos; HUD commands have their own.
 
 ## Actions
 
@@ -373,7 +373,7 @@ Reporting a problem? The menu-bar icon › **About HUD Launcher** › **Copy ver
 2. Open **Settings › General**. It should say **Accessibility is allowed**. If it says **Accessibility is not allowed**, click **Open System Settings** and turn HUD Launcher on.
 3. **The permission is on, but nothing works.** macOS can keep an old grant that no longer matches the app, for example after an update or reinstall. In System Settings › Privacy & Security › Accessibility, select HUD Launcher, remove it with **−**, then add it again with **+**. Turning the switch off and on is not enough.
 4. Check that the trigger is what you think in **Settings › General**. The default is <kbd>⌥S</kbd> (opt+S).
-5. If you edited the config by hand, look in the log for a binding that wasn't armed and why.
+5. If you edited the config by hand, look in Settings for a key marked **Not active:** in red, with the reason (the log has it too).
 
 ### Keyboard triggers stopped working, but the mouse trigger works
 
@@ -389,7 +389,8 @@ The orange banner at the top of Settings means part of `~/.hudlauncher.json` cou
 
 - Only the broken entries are skipped; everything else loads.
 - A theme color that isn't a 6-digit hex color is replaced by the default and marked in **Appearance**.
-- If the whole file isn't valid JSON, nothing in it is used. The banner counts it as one entry that could not be read; hover over it to see the JSON error. At launch, HUD Launcher then starts with the defaults: the trigger <kbd>⌥S</kbd> (opt+S) and no commands. If the file breaks while HUD Launcher runs, it keeps using the config it read last.
+- A command whose `type` this version doesn't know (written by a newer version, or by hand) is kept in the file as it is, but its key does nothing. The banner counts such entries; Settings shows them read only, with Delete.
+- If the whole file isn't valid JSON, nothing in it is used. The banner says so, with the line of the error when it is known; hover over it to see the JSON error. Fix the file; your next save in Settings replaces it with the config in use (the broken file is kept as a backup). At launch, HUD Launcher then starts with the defaults: the trigger <kbd>⌥S</kbd> (opt+S) and no commands. If the file breaks while HUD Launcher runs, it keeps using the config it read last.
 - Before Settings first saves over a file with problems, HUD Launcher copies it to `~/.hudlauncher.json.bak`. Your original is kept there; it is written once, before the first save only.
 - Click **Reveal config file** to open the file in Finder and fix it.
 
@@ -431,7 +432,7 @@ All files are local and readable only by your user account.
 
 Without a config file (the first launch), HUD Launcher writes a new one with the trigger <kbd>⌥S</kbd> (opt+S) and a starter set of commands, and opens the Welcome window. Uncheck a starter command in Welcome to remove it.
 
-You can edit the file by hand. Changes are picked up the next time you open the HUD or Settings, and within about a second while Settings is open. Until then, the old triggers and global keys stay in effect: to try a new trigger, open the HUD once with an old one, or open Settings.
+You can edit the file by hand, but a save from Settings keeps only the fields HUD Launcher knows: anything you add yourself (a note, your own key) is dropped then. Changes are picked up the next time you open the HUD or Settings, and within about a second while Settings is open. Until then, the old triggers and global keys stay in effect: to try a new trigger, open the HUD once with an old one, or open Settings.
 
 ## Config format
 
@@ -463,8 +464,9 @@ You can edit the file by hand. Changes are picked up the next time you open the 
 
 Writing keys:
 
-- Modifiers come first, joined with `+`: `ctrl`, `opt`, `shift`, `cmd`, `fn` (also `control`, `option`, `alt`, `command`).
-- Keys: letters and digits, `space`, `return`, `tab`, `esc`, `backspace`, `delete`, `left`, `right`, `up`, `down`, `home`, `end`, `pageup`, `pagedown`, `f1`–`f20`, keypad keys as `kp0`–`kp9`.
+- A key means its place on a US keyboard, whatever layout you type in: `s` is the key where a US keyboard has S, so your bindings keep working when you switch to another layout.
+- Modifiers and the key are joined with `+`, in any order and any case: `ctrl`, `opt`, `shift`, `cmd`, `fn` (also `control`, `ctl`, `option`, `alt`, `command`, `function`, `globe`).
+- Keys: letters and digits, `space`, `return` (or `enter`), `tab`, `esc` (or `escape`), `backspace`, `delete` (forward delete; or `forwarddelete`), `left`, `right`, `up`, `down`, `home`, `end`, `pageup` (`pgup`), `pagedown` (`pgdn`, `pgdown`), `f1`–`f20`, keypad keys as `kp0`–`kp9`.
 - Mouse buttons: `btn3`, `btn4`, and up.
 - Lone right modifiers: `rcmd`, `ropt`.
 - A key macOS has no name for: `key` plus its key code, such as `key110`.

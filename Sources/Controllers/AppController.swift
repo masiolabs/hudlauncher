@@ -188,8 +188,9 @@ final class AppController {
         becomeRegular()
         if welcomeWindow == nil {
             let ctrl = WelcomeController()
-            ctrl.trigger = global.triggers.first { Hotkey($0) != nil } ?? "opt+s"
-            ctrl.theme = global.theme
+            ctrl.currentLook = { [weak self] in
+                (self?.global.triggers.first { Hotkey($0) != nil }, self?.global.theme ?? Theme.defaultTheme)
+            }
             ctrl.donationTitle = AppLinks.donationTitle()
             ctrl.isInConfig = { [weak self] entry in StarterSet.contains(entry, in: self?.items ?? []) }
             ctrl.isKeyTaken = { [weak self] entry in
@@ -203,7 +204,7 @@ final class AppController {
             win.styleMask = [.titled, .closable]
             win.title = "Welcome to HUD Launcher"
             win.isReleasedWhenClosed = false
-            placeOnActiveDisplay(win)
+            win.centerOnPointerDisplay()
             welcomeWindow = win
             welcome = ctrl
             onClose(win) { [weak self] in
@@ -225,7 +226,7 @@ final class AppController {
             win.styleMask = [.titled, .closable]
             win.title = "About HUD Launcher"
             win.isReleasedWhenClosed = false
-            placeOnActiveDisplay(win)
+            win.centerOnPointerDisplay()
             aboutWindow = win
             onClose(win) { [weak self] in self?.aboutWindow = nil }
         }
@@ -274,15 +275,6 @@ final class AppController {
         NSApp.setActivationPolicy(.regular)
     }
 
-    /// A new window of ours opens centred on the display the user works on: the one with the mouse pointer
-    /// (NSWindow.center() would always pick the screen with the menu bar).
-    private func placeOnActiveDisplay(_ window: NSWindow) {
-        let screens = NSScreen.screens.map { (frame: $0.frame, visible: $0.visibleFrame) }
-        guard let frame = WindowDisplay.centered(window.frame.size, pointer: NSEvent.mouseLocation, screens: screens)
-        else { window.center(); return }
-        window.setFrameOrigin(frame.origin)
-    }
-
     /// Brings an existing window forward where the user left it (it was placed when created).
     private func present(_ window: NSWindow?) {
         becomeRegular()
@@ -327,7 +319,7 @@ final class AppController {
             }
             win.contentViewController = ctrl
             win.delegate = ctrl  // closing with unsaved changes asks first
-            placeOnActiveDisplay(win)
+            win.centerOnPointerDisplay()
             settingsWindow = win
             settings = ctrl
             // Don't leave hotkeys suspended if the user walks away mid-recording.
